@@ -191,7 +191,7 @@
         h += '<div class="ruban ruban--titre"><h1>' + t('Tour du Maroc') + '</h1></div>';
         h += '<p class="affiche-sous">' + t('Explore les montagnes, les forêts, le désert et la côte.') + '</p>';
         if (svg) {
-            h += '<div class="reprise"><p>' + t('Une partie attend : c’est au tour de {nom}.', { nom: '<b>' + esc(svg.joueurs[svg.actif].nom) + '</b>' }) + '</p><button class="btn btn--principal" id="reprendre" type="button">' + t('Reprendre la partie') + '</button></div>';
+            h += '<div class="reprise"><p>' + t('Une partie attend : c’est au tour de {nom}.', { nom: '<b>' + esc(svg.joueurs[svg.actif].nom) + '</b>' }) + '</p><button class="btn btn--principal" id="reprendre" type="button">' + t('Reprendre la partie') + '</button><button class="lien" id="oublier" type="button">' + t('Effacer cette partie') + '</button></div>';
         }
         h += '<div class="menu-jeu">' + boutonJeu('jouer-ordi', IC.ordinateur, t('Contre l’ordinateur'), t('Tu joues seul')) +
             boutonJeu('jouer-local', IC.groupe, t('À plusieurs'), t('Sur le même écran')) +
@@ -212,8 +212,10 @@
         $('#voir-credits').addEventListener('click', ouvrirCredits);
         if ($('#changer-langue'))
             $('#changer-langue').addEventListener('click', function () { changerLangue(TDM.langue === 'ar' ? 'fr' : 'ar'); });
-        if (svg)
+        if (svg) {
             $('#reprendre').addEventListener('click', function () { etat = svg; entrerEnJeu(false); });
+            $('#oublier').addEventListener('click', function () { Son.jouer('clic'); M.effacer(); montrerPage('menu'); });
+        }
     }
     function participants() {
         var ids = D.PIONS.map(function (p) { return p.id; });
@@ -1485,14 +1487,14 @@
             return;
         }
         var sat = Pl.styleActuel() === 'sat';
-        var m = modale('<div class="panneau"><h2>' + t('Partie en pause') + '</h2><p>' + t('La partie est enregistrée automatiquement : tu peux la retrouver plus tard depuis l’accueil.') + '</p>' +
+        var m = modale('<div class="panneau"><h2>' + t('Partie en pause') + '</h2><p>' + t('La partie est enregistrée à chaque tour : si tu fermes la page, tu la retrouves à l’accueil.') + '</p>' +
             '<div class="actions actions--pile"><button class="btn btn--principal menu-reprendre" type="button" autofocus>' + t('Continuer la partie') + '</button>' +
             '<button class="btn btn--clair menu-regles" type="button">' + IC.regles + t('Lire la règle du jeu') + '</button>' +
             '<button class="btn btn--clair menu-musique" type="button" aria-pressed="' + Mus.active() + '">' + (Mus.active() ? IC.silence + t('Couper la musique') : IC.musique + t('Mettre la musique')) + '</button>' +
             '<button class="btn btn--clair menu-carte" type="button">' + (sat ? IC.dessin + t('Passer à la carte dessinée') : IC.satellite + t('Passer à la vue satellite')) + '</button>' +
             (Voix.dispo ? '<button class="btn btn--clair menu-voix" type="button" aria-pressed="' + Voix.auto() + '">' + IC.voix + (Voix.auto() ? t('Ne plus lire les cartes à voix haute') : t('Lire les cartes à voix haute')) + '</button>' : '') +
             '<button class="btn btn--clair menu-credits" type="button">' + t('Crédits photos') + '</button>' +
-            '<button class="btn btn--clair menu-accueil" type="button">' + t('Revenir à l’accueil') + '</button><button class="btn btn--clair menu-recommencer" type="button">' + t('Recommencer avec les mêmes explorateurs') + '</button></div></div>', { titre: t('Menu'), echap: function () { m.fermer(); } });
+            '<button class="btn btn--clair menu-quitter" type="button">' + t('Quitter la partie') + '</button><button class="btn btn--clair menu-recommencer" type="button">' + t('Recommencer avec les mêmes explorateurs') + '</button></div></div>', { titre: t('Menu'), echap: function () { m.fermer(); } });
         $('.menu-reprendre', m.boite).addEventListener('click', function () { m.fermer(); });
         $('.menu-regles', m.boite).addEventListener('click', function () { m.fermer().then(ouvrirRegles); });
         $('.menu-musique', m.boite).addEventListener('click', function () { m.fermer(); basculerMusique(); });
@@ -1500,12 +1502,24 @@
         if (Voix.dispo)
             $('.menu-voix', m.boite).addEventListener('click', function () { m.fermer(); basculerVoix(); });
         $('.menu-credits', m.boite).addEventListener('click', function () { m.fermer().then(ouvrirCredits); });
-        $('.menu-accueil', m.boite).addEventListener('click', function () { m.fermer().then(afficherAccueil); });
+        $('.menu-quitter', m.boite).addEventListener('click', function () { m.fermer().then(quitterPartie); });
         $('.menu-recommencer', m.boite).addEventListener('click', function () { m.fermer().then(rejouer); });
         if (ligne) {
             $('.menu-recommencer', m.boite).remove();
             $('p', m.boite).textContent = t('Salon {code}. Si tu quittes la partie, l’ordinateur joue à ta place.', { code: ligne.code });
         }
+    }
+    function quitterPartie() {
+        var m = modale('<div class="panneau"><h2>' + t('Quitter la partie ?') + '</h2><p>' +
+            (ligne ? t('L’ordinateur jouera à ta place. Tu peux revenir avec le code {code}.', { code: ligne.code }) : t('La partie en cours sera effacée.')) + '</p>' +
+            '<div class="actions"><button class="btn btn--principal quitter" type="button">' + t('Quitter') + '</button>' +
+            '<button class="btn btn--clair rester" type="button" autofocus>' + t('Continuer à jouer') + '</button></div></div>', { titre: t('Quitter la partie ?'), echap: function () { m.fermer(); } });
+        $('.rester', m.boite).addEventListener('click', function () { m.fermer(); });
+        $('.quitter', m.boite).addEventListener('click', function () {
+            if (!ligne)
+                M.effacer();
+            m.fermer().then(afficherAccueil);
+        });
     }
     function ouvrirCredits() {
         var P = TDM.PHOTOS || {}, L = TDM.LICENCES || {};

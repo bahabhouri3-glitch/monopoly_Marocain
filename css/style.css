@@ -800,7 +800,7 @@ body.tel-paysage .tourne { position: absolute; inset: 0; z-index: 90; display: g
   ul.credits { max-height: none; overflow: visible; padding-right: 0; }
   .actions--pile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .actions--pile .btn { grid-column: 1 / -1; min-height: 44px; padding: 8px 14px; }
-  .actions--pile .menu-credits, .actions--pile .menu-accueil { grid-column: auto; }
+  .actions--pile .menu-credits, .actions--pile .menu-quitter { grid-column: auto; }
   .fin-pions { height: 84px; }
   .fin-titre { font-size: clamp(26px, 7vw, 48px); }
   .fin-resume { font-size: 16px; }
@@ -844,7 +844,7 @@ body.tel-paysage .tourne { position: absolute; inset: 0; z-index: 90; display: g
   .darija { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
   .darija .btn--rond { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
   .darija-dit b { white-space: normal; }
-  .actions--pile .menu-credits, .actions--pile .menu-accueil { grid-column: 1 / -1; }
+  .actions--pile .menu-credits, .actions--pile .menu-quitter { grid-column: 1 / -1; }
   .decouverte h2 { font-size: 18px; }
 }
 @media (max-height: 580px) and (orientation: portrait) {
