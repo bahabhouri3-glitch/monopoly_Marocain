@@ -273,7 +273,7 @@
                 '<g class="debout" style="transform-origin:' + r1(lx + w / 2) + 'px ' + r1(ly + h + 4) + 'px"><g class="plaque" transform="translate(' + r1(lx) + ' ' + r1(ly) + ')"><rect y="4" width="' + r1(w) + '" height="' + h + '" rx="10" fill="#b8431f"/>' +
                 '<rect width="' + r1(w) + '" height="' + h + '" rx="10" fill="#fffaf0" stroke="#d2562b" stroke-width="1.6"/>' +
                 '<text x="' + r1(w / 2) + '" y="20.6" text-anchor="middle">' + A.esc(v.nom) + '</text></g></g>' +
-                (c.ville === 'marrakech' ? '<g class="debout" style="transform-origin:-68px 12px"><g class="depart" transform="translate(-68 -2)"><path d="M-36 -12H36L43 0L36 12H-36L-43 0Z" fill="#d2562b"/><text y="4.8" text-anchor="middle">Départ</text></g></g>' : '') +
+                (i === 0 ? '<g class="debout" style="transform-origin:-68px 12px"><g class="depart" transform="translate(-68 ' + (v.etiq === 'g' ? -36 : -2) + ')"><path d="M-36 -12H36L43 0L36 12H-36L-43 0Z" fill="#d2562b"/><text y="4.8" text-anchor="middle">Départ</text></g></g>' : '') +
                 '</g>';
         });
         return s;
@@ -299,7 +299,7 @@
             '<g id="train"><g><rect x="-13" y="-4.8" width="26" height="9.6" rx="4.8" fill="#fff" stroke="#1f4c85" stroke-width="1.2"/><path d="M7 -4.8h1.4a4.8 4.8 0 0 1 0 9.6H7Z" fill="#2f6db5"/><path d="M-7 -4.8h-1.4a4.8 4.8 0 0 0 0 9.6H-7Z" fill="#2f6db5"/><path d="M-6 0H6" stroke="#f2c23e" stroke-width="1.8"/></g>' +
             '<animateMotion id="train-va" dur="30s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;0.4;0.5;0.9;1"><mpath href="#rail-chemin"/></animateMotion></g></g>';
         s += '<g id="routes">' + routes() + '</g><g id="cases">' + casesSVG() + '</g>';
-        s += '<g id="etiquettes">' + etiquetteRegion(1330, 62, 'FORÊT DU RIF', '#2a8a44', [1322, 176]) + etiquetteRegion(1168, 462, 'HAUT ATLAS', '#8a5a36') +
+        s += '<g id="etiquettes">' + etiquetteRegion(1330, 62, 'FORÊT DU RIF', '#2a8a44', [1322, 176]) + etiquetteRegion(1215, 518, 'HAUT ATLAS', '#8a5a36') +
             etiquetteRegion(742, 1006, 'SAHARA', '#d17a1c') + etiquetteRegion(392, 592, 'OCÉAN ATLANTIQUE', '#2a7da6') + '</g>';
         s += '<g id="villes">' + villesSVG() + '</g>';
         s += '<circle id="onde" r="22" fill="none" stroke="#fff" stroke-width="4" opacity="0"/>';
@@ -655,7 +655,7 @@
         } });
     }
     TDM.plateau = {
-        init: init, taille: taille, marges: reglerMarges, vueEnsemble: vueEnsemble, viserCase: viserCase, viserVille: viserVille, viser: viser,
+        init: init, reconstruire: construire, taille: taille, marges: reglerMarges, vueEnsemble: vueEnsemble, viserCase: viserCase, viserVille: viserVille, viser: viser,
         zoom: zoom, zJeu: zJeu, estLibre: function () { return libre; },
         creerPions: creerPions, ranger: ranger, actif: actif, deplacerPion: deplacerPion, flash: flash, montrerVille: montrerVille,
         lumiere: lumiere, moment: moment, lancerTrain: lancerTrain,

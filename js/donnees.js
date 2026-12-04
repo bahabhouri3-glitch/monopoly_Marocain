@@ -30,35 +30,78 @@
         casablanca: { nom: 'Casablanca', ar: 'الدار البيضاء', lon: -7.59, lat: 33.57, surnom: 'la ville blanche', motif: 'mosquee', cadre: 'rect', encre: '#1f5e8c', angle: 6, etiq: 'g' },
         tanger: { nom: 'Tanger', ar: 'طنجة', lon: -5.80, lat: 35.77, surnom: 'la porte de l’Afrique', motif: 'phare', cadre: 'rond', encre: '#17605a', angle: -12, etiq: 'g' },
         oujda: { nom: 'Oujda', ar: 'وجدة', lon: -1.91, lat: 34.68, surnom: 'la capitale de l’Oriental', motif: 'porte', cadre: 'octo', encre: '#6a3d9a', angle: 9, etiq: 'd' },
-        fes: { nom: 'Fès', ar: 'فاس', lon: -5.00, lat: 34.03, surnom: 'la capitale spirituelle', motif: 'zellige', cadre: 'octo', encre: '#1c4fa0', angle: -5, etiq: 'g' },
+        fes: { nom: 'Fès', ar: 'فاس', lon: -5.00, lat: 34.03, surnom: 'la capitale spirituelle', motif: 'zellige', cadre: 'octo', encre: '#1c4fa0', angle: -5, etiq: 'h' },
         merzouga: { nom: 'Merzouga', ar: 'مرزوكة', lon: -4.01, lat: 31.10, surnom: 'au pied des grandes dunes', motif: 'dunes', cadre: 'rond', encre: '#c2571a', angle: 11, etiq: 'd' },
         zagora: { nom: 'Zagora', ar: 'زاكورة', lon: -5.84, lat: 30.33, surnom: 'la porte du désert', motif: 'palmier', cadre: 'rect', encre: '#2f7d3a', angle: -10, etiq: 'b' },
         tata: { nom: 'Tata', ar: 'طاطا', lon: -7.97, lat: 29.74, surnom: 'l’oasis de l’Anti-Atlas', motif: 'ksar', cadre: 'rond', encre: '#8a4b1f', angle: 7, etiq: 'h' },
         guelmim: { nom: 'Guelmim', ar: 'كلميم', lon: -10.06, lat: 28.99, surnom: 'la porte du Sahara', motif: 'dromadaire', cadre: 'octo', encre: '#a8322b', angle: -7, etiq: 'd' },
         laayoune: { nom: 'Laâyoune', ar: 'العيون', lon: -13.0, lat: 27.12, surnom: 'la ville des sources', motif: 'tente', cadre: 'rond', encre: '#0f6e8c', angle: 10, etiq: 'd' },
         dakhla: { nom: 'Dakhla', ar: 'الداخلة', lon: -15.93, lat: 23.72, surnom: 'la perle du Sud', motif: 'kite', cadre: 'rect', encre: '#1565a8', angle: -9, etiq: 'd' },
-        agadir: { nom: 'Agadir', ar: 'أكادير', lon: -9.60, lat: 30.42, surnom: 'la grande baie du Souss', motif: 'barque', cadre: 'rond', encre: '#1d7a6c', angle: 5, etiq: 'g' }
+        agadir: { nom: 'Agadir', ar: 'أكادير', lon: -9.60, lat: 30.42, surnom: 'la grande baie du Souss', motif: 'barque', cadre: 'rond', encre: '#1d7a6c', angle: 5, etiq: 'g' },
+        essaouira: { nom: 'Essaouira', ar: 'الصويرة', lon: -9.77, lat: 31.51, surnom: 'la cité des alizés', motif: 'barque', cadre: 'rond', encre: '#1565a8', angle: -6, etiq: 'g' },
+        safi: { nom: 'Safi', ar: 'آسفي', lon: -9.24, lat: 32.30, surnom: 'la capitale de la poterie', motif: 'zellige', cadre: 'octo', encre: '#1c4fa0', angle: 8, etiq: 'g' },
+        eljadida: { nom: 'El Jadida', ar: 'الجديدة', lon: -8.51, lat: 33.25, surnom: 'la cité portugaise', motif: 'phare', cadre: 'rect', encre: '#17605a', angle: -9, etiq: 'g' },
+        rabat: { nom: 'Rabat', ar: 'الرباط', lon: -6.84, lat: 34.02, surnom: 'la capitale du royaume', motif: 'mosquee', cadre: 'rond', encre: '#b3321f', angle: 7, etiq: 'g' },
+        larache: { nom: 'Larache', ar: 'العرائش', lon: -6.16, lat: 35.19, surnom: 'la perle du Loukkos', motif: 'barque', cadre: 'octo', encre: '#1d7a6c', angle: -11, etiq: 'g' },
+        tetouan: { nom: 'Tétouan', ar: 'تطوان', lon: -5.37, lat: 35.57, surnom: 'la colombe blanche', motif: 'zellige', cadre: 'rond', encre: '#6a3d9a', angle: 6, etiq: 'd' },
+        chefchaouen: { nom: 'Chefchaouen', ar: 'شفشاون', lon: -5.27, lat: 35.17, surnom: 'la ville bleue', motif: 'porte', cadre: 'rect', encre: '#1565a8', angle: -8, etiq: 'b' },
+        alhoceima: { nom: 'Al Hoceima', ar: 'الحسيمة', lon: -3.93, lat: 35.25, surnom: 'la perle de la Méditerranée', motif: 'barque', cadre: 'rond', encre: '#0f6e8c', angle: 10, etiq: 'b' },
+        nador: { nom: 'Nador', ar: 'الناظور', lon: -2.93, lat: 35.17, surnom: 'la ville de la lagune', motif: 'kite', cadre: 'octo', encre: '#17605a', angle: -7, etiq: 'd' },
+        taza: { nom: 'Taza', ar: 'تازة', lon: -4.01, lat: 34.21, surnom: 'la porte entre le Rif et l’Atlas', motif: 'porte', cadre: 'rond', encre: '#8a4b1f', angle: 9, etiq: 'b' },
+        meknes: { nom: 'Meknès', ar: 'مكناس', lon: -5.55, lat: 33.89, surnom: 'la cité de Moulay Ismaïl', motif: 'porte', cadre: 'octo', encre: '#2f7d3a', angle: -10, etiq: 'g' },
+        ifrane: { nom: 'Ifrane', ar: 'إفران', lon: -5.11, lat: 33.53, surnom: 'la petite Suisse du Maroc', motif: 'ksar', cadre: 'rect', encre: '#2f7d3a', angle: 5, etiq: 'd' },
+        khenifra: { nom: 'Khénifra', ar: 'خنيفرة', lon: -5.67, lat: 32.94, surnom: 'la ville rouge des Zayanes', motif: 'ksar', cadre: 'rond', encre: '#a8322b', angle: -6, etiq: 'd' },
+        benimellal: { nom: 'Béni Mellal', ar: 'بني ملال', lon: -6.35, lat: 32.34, surnom: 'la ville des sources', motif: 'palmier', cadre: 'octo', encre: '#1d7a6c', angle: 8, etiq: 'g' },
+        errachidia: { nom: 'Errachidia', ar: 'الرشيدية', lon: -4.43, lat: 31.93, surnom: 'la porte du Tafilalet', motif: 'palmier', cadre: 'rect', encre: '#c2571a', angle: -9, etiq: 'd' },
+        ouarzazate: { nom: 'Ouarzazate', ar: 'ورزازات', lon: -6.90, lat: 30.92, surnom: 'la ville du cinéma', motif: 'ksar', cadre: 'rond', encre: '#b3321f', angle: 7, etiq: 'd' },
+        taroudant: { nom: 'Taroudant', ar: 'تارودانت', lon: -8.88, lat: 30.47, surnom: 'la petite Marrakech', motif: 'porte', cadre: 'octo', encre: '#c2571a', angle: -5, etiq: 'b' },
+        tiznit: { nom: 'Tiznit', ar: 'تزنيت', lon: -9.73, lat: 29.70, surnom: 'la capitale de l’argent', motif: 'etoile', cadre: 'rond', encre: '#6a3d9a', angle: 9, etiq: 'g' },
+        tantan: { nom: 'Tan-Tan', ar: 'طانطان', lon: -11.10, lat: 28.44, surnom: 'la ville du grand moussem', motif: 'tente', cadre: 'rect', encre: '#a8322b', angle: -8, etiq: 'd' },
+        smara: { nom: 'Es-Semara', ar: 'السمارة', lon: -11.67, lat: 26.74, surnom: 'la cité du désert', motif: 'dromadaire', cadre: 'rond', encre: '#8a4b1f', angle: 6, etiq: 'd' }
     };
-    var TRAJETS = [
-        { de: 'marrakech', cases: ['flore'], via: [[-7.75, 32.6]] },
-        { de: 'casablanca', cases: ['evenement', 'ressource'], via: [[-6.6, 33.7], [-6.05, 34.5], [-5.7, 35.25]] },
-        { de: 'tanger', cases: ['faune', 'flore'], via: [[-4.9, 35.25], [-3.9, 35.0], [-2.9, 34.9]] },
-        { de: 'oujda', cases: ['evenement', 'flore'], via: [[-2.9, 34.35], [-4.0, 34.2]] },
-        { de: 'fes', cases: ['faune', 'ressource'], via: [[-4.95, 33.4], [-4.75, 32.65], [-4.4, 31.95]] },
-        { de: 'merzouga', cases: ['evenement'], via: [[-4.9, 30.85]] },
-        { de: 'zagora', cases: ['flore'], via: [[-6.9, 30.05]] },
-        { de: 'tata', cases: ['ressource'], via: [[-9.0, 29.3]] },
-        { de: 'guelmim', cases: ['faune', 'evenement'], via: [[-10.9, 28.2], [-12.1, 27.55]] },
-        { de: 'laayoune', cases: ['ressource', 'faune'], via: [[-13.25, 26.2], [-14.0, 25.0], [-15.0, 24.2]] },
-        { de: 'dakhla', cases: ['evenement', 'faune', 'ressource', 'evenement'], mer: true,
-            via: [[-16.3, 23.42], [-16.62, 23.85], [-16.3, 24.6], [-15.55, 25.7], [-14.4, 26.95], [-13.5, 28.3], [-12.0, 29.0], [-10.95, 29.6], [-10.2, 30.15]] },
-        { de: 'agadir', cases: ['flore', 'evenement'], via: [[-8.85, 31.05]] }
-    ];
-    var PARCOURS = [];
-    TRAJETS.forEach(function (t, k) {
-        PARCOURS.push({ type: 'ville', ville: t.de, trajet: k });
-        t.cases.forEach(function (c) { PARCOURS.push({ type: c, trajet: k, mer: !!t.mer }); });
-    });
+    var VOYAGES = {
+        tour: { nom: 'Grand tour', sous: '18 villes', villes: ['marrakech', 'essaouira', 'casablanca', 'rabat', 'tanger', 'chefchaouen', 'oujda', 'fes', 'meknes', 'ifrane', 'merzouga', 'zagora', 'ouarzazate', 'guelmim', 'laayoune', 'dakhla', 'agadir', 'taroudant'] },
+        villes: { nom: 'Grandes villes', sous: '24 villes, partie longue', villes: ['marrakech', 'safi', 'eljadida', 'casablanca', 'rabat', 'larache', 'tanger', 'tetouan', 'chefchaouen', 'alhoceima', 'nador', 'oujda', 'taza', 'fes', 'meknes', 'khenifra', 'benimellal', 'errachidia', 'ouarzazate', 'guelmim', 'laayoune', 'dakhla', 'agadir', 'essaouira'] },
+        mer: { nom: 'Côte et mer', sous: '12 villes, retour en bateau', villes: ['tanger', 'larache', 'rabat', 'casablanca', 'eljadida', 'safi', 'essaouira', 'agadir', 'tiznit', 'tantan', 'laayoune', 'dakhla'] },
+        sahara: { nom: 'Sahara', sous: '10 villes du désert', villes: ['guelmim', 'tantan', 'laayoune', 'dakhla', 'smara', 'tata', 'zagora', 'merzouga', 'errachidia', 'ouarzazate'] }
+    };
+    var LARGE = [[-16.3, 23.42], [-16.62, 23.85], [-16.3, 24.6], [-15.55, 25.7], [-14.4, 26.95], [-13.5, 28.3], [-12.0, 29.0], [-10.95, 29.6]];
+    var VIA = {
+        'dakhla>agadir': LARGE.concat([[-10.2, 30.15]]),
+        'dakhla>tanger': LARGE.concat([[-10.35, 30.6], [-10.3, 31.6], [-9.75, 32.5], [-8.9, 33.4], [-7.7, 34.15], [-6.95, 34.9], [-6.45, 35.55]]),
+        'laayoune>dakhla': [[-13.25, 26.2], [-14.0, 25.0], [-15.0, 24.2]],
+        'guelmim>laayoune': [[-10.9, 28.2], [-12.1, 27.55]],
+        'tantan>laayoune': [[-12.1, 27.7]],
+        'rabat>tanger': [[-6.1, 34.6], [-5.75, 35.25]],
+        'chefchaouen>oujda': [[-4.2, 34.85], [-3.0, 34.75]],
+        'alhoceima>nador': [[-3.4, 35.02]],
+        'ifrane>merzouga': [[-4.75, 32.6]],
+        'dakhla>smara': [[-14.3, 24.7], [-12.8, 25.8]]
+    };
+    var MERS = { 'dakhla>agadir': true, 'dakhla>tanger': true };
+    var TRAJETS = [], PARCOURS = [];
+    function choisir(id) {
+        var v = VOYAGES[id] ? id : 'tour', liste = VOYAGES[v].villes, rang = 0;
+        var motif = ['flore', 'evenement', 'faune', 'ressource', 'flore', 'faune', 'evenement', 'ressource'];
+        TRAJETS.length = 0;
+        PARCOURS.length = 0;
+        liste.forEach(function (de, k) {
+            var a = liste[(k + 1) % liste.length], cle = de + '>' + a, via = VIA[cle] || [], L = 0, cases = [];
+            var pts = [[VILLES[de].lon, VILLES[de].lat]].concat(via, [[VILLES[a].lon, VILLES[a].lat]]);
+            for (var i = 1; i < pts.length; i++)
+                L += Math.hypot((pts[i][0] - pts[i - 1][0]) * 90, (pts[i][1] - pts[i - 1][1]) * 100);
+            var nb = L < 62 ? 0 : L < 100 ? 1 : L < 240 ? 2 : L < 430 ? 3 : L < 800 ? 4 : Math.round(L / 280);
+            for (var c = 0; c < nb; c++)
+                cases.push(motif[rang++ % motif.length]);
+            TRAJETS.push({ de: de, cases: cases, via: via, mer: !!MERS[cle] });
+        });
+        TRAJETS.forEach(function (t, k) {
+            PARCOURS.push({ type: 'ville', ville: t.de, trajet: k });
+            t.cases.forEach(function (c) { PARCOURS.push({ type: c, trajet: k, mer: !!t.mer }); });
+        });
+        TDM.donnees.voyage = v;
+        return v;
+    }
     var COULEURS = {
         flore: { nom: 'Flore', article: 'la pioche Flore', teinte: '#3f9c4b', fonce: '#2a7036', pale: '#e3f4dc' },
         faune: { nom: 'Faune', article: 'la pioche Faune', teinte: '#e5752b', fonce: '#b3531a', pale: '#fde6d3' },
@@ -211,18 +254,38 @@
         guelmim: { ar: 'واحد أتاي عافاك', dit: 'Wahed atay, afak', sens: 'Un thé, s’il te plaît' },
         laayoune: { ar: 'واخا', dit: 'Wakha', sens: 'D’accord' },
         dakhla: { ar: 'زوين بزاف', dit: 'Zwin bzaf', sens: 'C’est très beau' },
+        essaouira: { ar: 'الريح', dit: 'R-rih', sens: 'Le vent' },
+        safi: { ar: 'صافي', dit: 'Safi', sens: 'C’est bon, ça suffit' },
+        eljadida: { ar: 'العود', dit: 'L-aoud', sens: 'Le cheval' },
+        rabat: { ar: 'صباح الخير', dit: 'Sbah lkhir', sens: 'Bonjour (le matin)' },
+        larache: { ar: 'البحر', dit: 'Le-bhar', sens: 'La mer' },
+        tetouan: { ar: 'سمح ليا', dit: 'Smeh liya', sens: 'Pardon, excuse-moi' },
+        chefchaouen: { ar: 'شوية بشوية', dit: 'Chwiya b chwiya', sens: 'Petit à petit, doucement' },
+        alhoceima: { ar: 'الحوت', dit: 'L-hout', sens: 'Le poisson' },
+        nador: { ar: 'فين؟', dit: 'Fin ?', sens: 'Où ?' },
+        taza: { ar: 'ماشي مشكل', dit: 'Machi mouchkil', sens: 'Pas de problème' },
+        meknes: { ar: 'مسا الخير', dit: 'Msa lkhir', sens: 'Bonsoir' },
+        ifrane: { ar: 'كاين البرد', dit: 'Kayn l-berd', sens: 'Il fait froid' },
+        khenifra: { ar: 'الما', dit: 'L-ma', sens: 'L’eau' },
+        benimellal: { ar: 'بنين', dit: 'Bnin', sens: 'Délicieux' },
+        errachidia: { ar: 'التمر', dit: 'T-tmer', sens: 'Les dattes' },
+        ouarzazate: { ar: 'الله يعاونك', dit: 'Allah yaawnek', sens: 'Bon courage (« que Dieu t’aide »)' },
+        taroudant: { ar: 'تبارك الله عليك', dit: 'Tbarkallah alik', sens: 'Bravo' },
+        tiznit: { ar: 'شحال؟', dit: 'Ch-hal ?', sens: 'Combien ?' },
+        tantan: { ar: 'الجمل', dit: 'J-jmel', sens: 'Le dromadaire' },
+        smara: { ar: 'الصحرا', dit: 'S-sahra', sens: 'Le désert' },
         agadir: { ar: 'بالصحة', dit: 'Bessaha', sens: 'Bon appétit' }
     };
     var REGLES = [
         { icone: 'soleil', titre: 'Le but', texte: 'Fais le tour du Maroc, découvre sa nature et récolte un maximum de points. Le plus malin des explorateurs gagne !' },
-        { icone: 'riad', titre: 'Préparation', texte: 'Choisis de 2 à 4 explorateurs. Les quatre pioches sont mélangées pour toi et les pions partent de Marrakech.' },
+        { icone: 'riad', titre: 'Préparation', texte: 'Choisis de 2 à 4 explorateurs. Les quatre pioches sont mélangées pour toi et les pions partent de la ville de départ.' },
         { icone: 'chameau', titre: 'À ton tour', texte: 'Lance le dé et avance dans le sens des aiguilles d’une montre.' },
         { icone: 'arbre', titre: 'Cases colorées', texte: 'Verte : carte Flore. Orange : carte Faune. Violette : carte Ressource. Lis le texte à voix haute et garde la carte !' },
         { icone: 'the', titre: 'Case jaune', texte: 'Pioche une carte Événement et fais ce qu’elle dit tout de suite : thé, tempête de sable, train…' },
         { icone: 'voilier', titre: 'Villes', texte: 'Première fois dans une ville : +1 tampon (+1 point). Défi bonus : 10 secondes pour répondre. Réussi, il te fait gagner un souvenir de la ville, qui vaut 1 point de plus.' },
-        { icone: 'safran', titre: 'Fin de partie', texte: 'Quand un joueur finit le tour (retour à Marrakech), le tour de table se termine. Additionne cartes, tampons et points bonus : le plus gros total gagne.' },
+        { icone: 'safran', titre: 'Fin de partie', texte: 'Quand un joueur finit le tour (retour à la ville de départ), le tour de table se termine. Additionne cartes, tampons et points bonus : le plus gros total gagne.' },
         { icone: 'fennec', titre: 'Version enfants', texte: 'Sans points : gagne en premier celui qui a une carte de chaque couleur.' },
-        { icone: 'train', titre: 'Jouer seul', texte: 'Sur l’écran d’accueil, confie un ou plusieurs explorateurs à l’ordinateur : il lance le dé et répond aux défis tout seul.' }
+        { icone: 'train', titre: 'Jouer seul', texte: 'Choisis « Contre l’ordinateur » à l’accueil : il lance le dé et répond aux défis tout seul.' }
     ];
     var indexCartes = {};
     Object.keys(CARTES).forEach(function (coul) {
@@ -241,7 +304,7 @@
         return String(s).replace(/ ([!?:;»])/g, ' $1').replace(/« /g, '« ');
     }
     TDM.donnees = {
-        PIONS: PIONS, VILLES: VILLES, TRAJETS: TRAJETS, PARCOURS: PARCOURS,
+        PIONS: PIONS, VILLES: VILLES, TRAJETS: TRAJETS, PARCOURS: PARCOURS, VOYAGES: VOYAGES, choisir: choisir, voyage: '',
         COULEURS: COULEURS, CARTES: CARTES, EVENEMENTS: EVENEMENTS, REGLES: REGLES, SOUVENIRS: SOUVENIRS, DARIJA: DARIJA,
         COLLECTION: ['flore', 'faune', 'ressource'],
         carte: function (cle) { return indexCartes[cle]; },
@@ -251,4 +314,5 @@
                 return PIONS[i]; return PIONS[0]; },
         typo: typo
     };
+    choisir('tour');
 })();

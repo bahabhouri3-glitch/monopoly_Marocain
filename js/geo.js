@@ -193,19 +193,6 @@
     Object.keys(REGIONS).forEach(function (k) { dRegions[k] = dLisse(REGIONS[k], true, 0.85); });
     var RAIL = [[-7.52, 33.55], [-6.86, 33.95], [-6.58, 34.25], [-6.3, 34.75], [-6.07, 35.2], [-5.92, 35.58], [-5.83, 35.73]];
     var dRail = dLisse(RAIL, false, 1);
-    var points = [], debutTrajet = [];
-    D.TRAJETS.forEach(function (t) {
-        debutTrajet.push(points.length);
-        var v = D.VILLES[t.de];
-        points.push(P([v.lon, v.lat]));
-        (t.via || []).forEach(function (w) { points.push(P(w)); });
-    });
-    var segsRoute = segments(points, true, 1);
-    var trajets = D.TRAJETS.map(function (t, k) {
-        var a = debutTrajet[k], b = k + 1 < debutTrajet.length ? debutTrajet[k + 1] : points.length;
-        var segs = segsRoute.slice(a, b);
-        return { segs: segs, d: dSegments(segs), mer: !!t.mer, pts: polyligne(segs, 24) };
-    });
     function pointALaFraction(pts, f) {
         var L = [0];
         for (var i = 1; i < pts.length; i++)
@@ -219,21 +206,38 @@
         }
         return pts[pts.length - 1];
     }
-    var cases = [];
-    D.TRAJETS.forEach(function (t, k) {
-        var v = D.VILLES[t.de], pv = P([v.lon, v.lat]);
-        cases.push({ x: pv[0], y: pv[1], type: 'ville', ville: t.de });
-        t.cases.forEach(function (type, j) {
-            var q = pointALaFraction(trajets[k].pts, (j + 1) / (t.cases.length + 1));
-            cases.push({ x: q[0], y: q[1], type: type, mer: !!t.mer });
+    var trajets = [], cases = [];
+    function batir() {
+        var points = [], debutTrajet = [];
+        D.TRAJETS.forEach(function (t) {
+            debutTrajet.push(points.length);
+            var v = D.VILLES[t.de];
+            points.push(P([v.lon, v.lat]));
+            (t.via || []).forEach(function (w) { points.push(P(w)); });
         });
-    });
+        var segsRoute = segments(points, true, 1);
+        trajets.length = 0;
+        cases.length = 0;
+        D.TRAJETS.forEach(function (t, k) {
+            var a = debutTrajet[k], b = k + 1 < debutTrajet.length ? debutTrajet[k + 1] : points.length, segs = segsRoute.slice(a, b);
+            trajets.push({ segs: segs, d: dSegments(segs), mer: !!t.mer, pts: polyligne(segs, 24) });
+        });
+        D.TRAJETS.forEach(function (t, k) {
+            var v = D.VILLES[t.de], pv = P([v.lon, v.lat]);
+            cases.push({ x: pv[0], y: pv[1], type: 'ville', ville: t.de });
+            t.cases.forEach(function (type, j) {
+                var q = pointALaFraction(trajets[k].pts, (j + 1) / (t.cases.length + 1));
+                cases.push({ x: q[0], y: q[1], type: type, mer: !!t.mer });
+            });
+        });
+    }
+    batir();
     function ville(id) { var v = D.VILLES[id]; var q = P([v.lon, v.lat]); return { x: q[0], y: q[1] }; }
     TDM.geo = {
         MONDE: MONDE, proj: proj, P: P,
         dCote: dCote, dMaroc: dMaroc, dTerres: dTerres, dFrontiere: dFrontiere, dCoteMaroc: dCoteMaroc,
         dPresquile: dDroit(PRESQUILE_DAKHLA, false), dRegions: dRegions, dRail: dRail,
-        trajets: trajets, cases: cases, ville: ville, enMer: enMer, coteMarocPts: coteMarocPts, voisins: voisins,
+        trajets: trajets, cases: cases, batir: batir, ville: ville, enMer: enMer, coteMarocPts: coteMarocPts, voisins: voisins,
         dLisse: dLisse, dDroit: dDroit, segments: segments, dSegments: dSegments, polyligne: polyligne,
         CADRE: { x: 110, y: 40, w: 1530, h: 1560 }
     };

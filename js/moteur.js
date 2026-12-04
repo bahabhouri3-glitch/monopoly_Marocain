@@ -22,6 +22,7 @@
         });
         return {
             v: 1,
+            voyage: config.voyage || D.voyage,
             mode: config.mode === 'enfants' ? 'enfants' : 'classique',
             joueurs: config.joueurs.map(function (j) {
                 return { pion: j.pion, nom: j.nom, bot: !!j.bot, pas: 0, cartes: [], tampons: [], souvenirs: [], fete: 0, defis: 0, passe: false, arrive: false };
@@ -77,8 +78,12 @@
         }
         var pioche = etat.pioches[c.type];
         if (!pioche.length)
+            pioche = etat.pioches[c.type] = melanger(D.CARTES[c.type].map(function (k) { return k.cle; }));
+        var libres = pioche.filter(function (k) { return j.cartes.indexOf(k) < 0; });
+        if (!libres.length)
             return { type: 'vide', couleur: c.type };
-        var cle = pioche.shift();
+        var cle = libres[0];
+        pioche.splice(pioche.indexOf(cle), 1);
         j.cartes.push(cle);
         return { type: 'carte', couleur: c.type, carte: cle };
     }
@@ -240,7 +245,7 @@
             if (!brut)
                 return null;
             var e = JSON.parse(brut);
-            if (!e || e.v !== 1 || !Array.isArray(e.joueurs) || e.joueurs.length < 2 || e.phase !== 'jeu')
+            if (!e || e.v !== 1 || !D.VOYAGES[e.voyage] || !Array.isArray(e.joueurs) || e.joueurs.length < 2 || e.phase !== 'jeu')
                 return null;
             e.joueurs.forEach(function (j) { if (!Array.isArray(j.souvenirs))
                 j.souvenirs = []; });

@@ -23,8 +23,8 @@
             s += '<path d="' + t.d + '" fill="none" stroke="' + (t.mer ? '#2c7ea6' : '#6b4226') + '" stroke-width="11" stroke-linecap="round"' + (t.mer ? ' opacity=".6"' : '') + '/>' +
                 '<path d="' + t.d + '" fill="none" stroke="#fff6e3" stroke-width="4.4" stroke-dasharray=".1 13" stroke-linecap="round"/>';
         });
-        Object.keys(D.VILLES).forEach(function (id) {
-            var v = D.VILLES[id], q = G.ville(id), vue = joueur.tampons.indexOf(id) >= 0;
+        D.TRAJETS.forEach(function (tr) {
+            var id = tr.de, v = D.VILLES[id], q = G.ville(id), vue = joueur.tampons.indexOf(id) >= 0;
             var cote = v.etiq === 'd' && q.x > 1450 ? 'h' : v.etiq;
             var ax = cote === 'g' ? -44 : cote === 'd' ? 44 : 0, ay = cote === 'h' ? -46 : cote === 'b' ? 68 : 12;
             var ancre = cote === 'g' ? 'end' : cote === 'd' ? 'start' : 'middle';
@@ -80,13 +80,14 @@
                 texte(52, 72, String(c[0]), 54, { titre: true, fill: '#fff', ancre: 'middle' }) + texte(104, 61, c[1], c[1].length > 9 ? 23 : 27, { gras: true }) + '</g>';
         });
         o += texte(884, 764, 'Carnet de voyage', 28, { gras: true }) + '<path d="M1116 755H1722" stroke="#e0cca3" stroke-width="3" stroke-dasharray=".1 10" stroke-linecap="round"/>';
-        Object.keys(D.VILLES).forEach(function (id, n) {
-            var v = D.VILLES[id], cx = 954 + (n % 6) * 141, cy = 856 + Math.floor(n / 6) * 146;
+        var serre = D.TRAJETS.length > 12, col = serre ? 8 : 6, ech = serre ? 0.46 : 0.66;
+        D.TRAJETS.forEach(function (tr, n) {
+            var id = tr.de, v = D.VILLES[id], cx = 883.5 + 423 / col + (n % col) * 846 / col, cy = (serre ? 834 : 856) + Math.floor(n / col) * (serre ? 97 : 146);
             if (j.tampons.indexOf(id) >= 0) {
-                o += '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + v.angle + ') scale(.66) translate(-100 -100)" color="' + v.encre + '" filter="url(#cp-encre)">' + A.tamponDessin(id, 'cpt' + n) + '</g>';
+                o += '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + v.angle + ') scale(' + ech + ') translate(-100 -100)" color="' + v.encre + '" filter="url(#cp-encre)">' + A.tamponDessin(id, 'cpt' + n) + '</g>';
             }
             else {
-                o += '<circle cx="' + cx + '" cy="' + cy + '" r="52" fill="none" stroke="#dcc79c" stroke-width="3" stroke-dasharray=".1 9" stroke-linecap="round"/>' + texte(cx, cy + 7, v.nom, 19, { ancre: 'middle', fill: '#c2ab7c' });
+                o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (serre ? 37 : 52) + '" fill="none" stroke="#dcc79c" stroke-width="3" stroke-dasharray=".1 9" stroke-linecap="round"/>' + texte(cx, cy + (serre ? 5 : 7), v.nom, serre ? (v.nom.length > 8 ? 11 : 14) : 19, { ancre: 'middle', fill: '#c2ab7c' });
             }
         });
         o += texte(1722, 1112, 'Le ' + date, 26, { ancre: 'end', fill: '#5a6f7d' });

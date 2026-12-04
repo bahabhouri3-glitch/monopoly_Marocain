@@ -10,7 +10,7 @@
     var vueGlobale = false;
     var dernierTourAnnonce = false;
     var minuteurBot = 0;
-    var choix = { partie: 'ordi', nb: 2, moi: D.PIONS[0].id, noms: {}, mode: 'classique' };
+    var choix = { partie: 'ordi', nb: 2, moi: D.PIONS[0].id, noms: {}, mode: 'classique', voyage: 'tour' };
     var Res = TDM.reseau, ligne = null, codeVoulu = '', epoque = 0, tourEpoque = 0, monIdentite = '';
     var el = {};
     var deRot = { tours: 0 };
@@ -33,6 +33,21 @@
     }
     function estBot(i) { return !!(etat && etat.joueurs[i] && etat.joueurs[i].bot); }
     function nomVille(id) { return tx(D.VILLES[id], 'nom'); }
+    function choisirVoyage(id) {
+        if (D.voyage === (D.VOYAGES[id] ? id : 'tour'))
+            return;
+        D.choisir(id);
+        G.batir();
+        Pl.reconstruire();
+        Pl.creerPions([]);
+        ORDRE = D.TRAJETS.map(function (x) { return x.de; });
+    }
+    function guidees() { return ORDRE.filter(function (k) { return TDM.GUIDES[k]; }); }
+    function htmlVoyages(actuel) {
+        return '<fieldset class="mode"><legend>' + t('Quel voyage ?') + '</legend><div class="mode-choix">' + Object.keys(D.VOYAGES).map(function (k) {
+            return '<label><input type="radio" name="voyage" value="' + k + '"' + (actuel === k ? ' checked' : '') + '><span><b>' + t(D.VOYAGES[k].nom) + '</b><small>' + t(D.VOYAGES[k].sous) + '</small></span></label>';
+        }).join('') + '</div></fieldset>';
+    }
     function focus(x) { if (x) {
         try {
             x.focus({ preventScroll: true });
@@ -167,6 +182,7 @@
         ecran = 'accueil';
         fermerTiroir();
         el.jeu.className = 'sur-accueil';
+        choisirVoyage(choix.voyage);
         Pl.creerPions([]);
         Pl.montrerVille(null);
         Pl.lumiere(0);
@@ -227,6 +243,7 @@
     function htmlReglages() {
         var ordi = choix.partie === 'ordi', h = '';
         h += '<div class="page-tete"><button type="button" class="btn btn--rond" id="retour" aria-label="' + esc(t('Retour')) + '">' + IC.retour + '</button><h2>' + (ordi ? t('Contre l’ordinateur') : t('À plusieurs')) + '</h2></div>';
+        h += htmlVoyages(choix.voyage);
         h += '<fieldset class="mode"><legend>' + t('Combien de joueurs ?') + '</legend><div class="mode-choix mode-choix--nb">' + [2, 3, 4].map(function (n) {
             return '<label><input type="radio" name="nb" value="' + n + '"' + (choix.nb === n ? ' checked' : '') + '><span><b>' + n + '</b></span></label>';
         }).join('') + '</div></fieldset>';
@@ -263,6 +280,7 @@
     function brancherReglages() {
         rendreEquipe();
         $('#retour').addEventListener('click', function () { Son.jouer('clic'); montrerPage('menu'); });
+        $$('input[name="voyage"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.voyage = r.value; Son.jouer('clic'); choisirVoyage(r.value); cadrer(true); }); });
         $$('input[name="nb"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.nb = +r.value; Son.jouer('clic'); rendreEquipe(); }); });
         $$('input[name="mode"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.mode = r.value; Son.jouer('clic'); }); });
         $('#commencer').addEventListener('click', nouvellePartie);
@@ -273,7 +291,8 @@
             var p = D.pion(id), moi = !ordi || k === 0;
             return { pion: id, nom: String(moi && choix.noms[id] || p.nom).trim().slice(0, 12) || p.nom, bot: !moi };
         });
-        etat = M.creer({ mode: choix.mode, joueurs: joueurs });
+        choisirVoyage(choix.voyage);
+        etat = M.creer({ mode: choix.mode, voyage: D.voyage, joueurs: joueurs });
         M.sauver(etat);
         entrerEnJeu(true);
     }
@@ -322,7 +341,7 @@
     function nouvelleManche(d) {
         d.phase = 'jeu';
         d.tour = 0;
-        d.etat = M.creer({ mode: d.regle, joueurs: d.membres.map(function (m) { return { pion: m.pion, nom: m.nom, bot: false }; }) });
+        d.etat = M.creer({ mode: d.regle, voyage: D.VOYAGES[d.voyage] ? d.voyage : 'tour', joueurs: d.membres.map(function (m) { return { pion: m.pion, nom: m.nom, bot: false }; }) });
     }
     function htmlLigne() {
         var dernier = null;
@@ -388,7 +407,7 @@
     }
     function creerSalon(n) {
         var id = idSession();
-        return Res.creer({ phase: 'attente', regle: choix.mode, tour: 0, membres: [{ id: id, nom: n, pion: D.PIONS[0].id }], etat: null }).then(function (r) {
+        return Res.creer({ phase: 'attente', regle: choix.mode, voyage: choix.voyage, tour: 0, membres: [{ id: id, nom: n, pion: D.PIONS[0].id }], etat: null }).then(function (r) {
             if (r.statut !== 200)
                 return t('Trop de salons sont ouverts. Réessaie dans quelques minutes.');
             ouvrirLigne(r.corps, id);
@@ -524,8 +543,10 @@
         l.applique = l.version;
         var d = l.doc;
         if (d.phase === 'attente' || !d.etat) {
-            if (ecran === 'accueil')
+            if (ecran === 'accueil') {
+                choisirVoyage(d.voyage);
                 montrerPage('salon');
+            }
             return;
         }
         if (ecran !== 'jeu' || l.debut !== d.etat.debut) {
@@ -606,6 +627,7 @@
                 '<small>' + (m.id === l.moi ? t('toi') : !ici(m) ? t('hors ligne') : m.id === chef.id ? t('hôte') : t('en ligne')) + '</small></li>';
         }).join('') + '</ul>';
         if (moi) {
+            h += htmlVoyages(D.VOYAGES[d.voyage] ? d.voyage : 'tour');
             h += '<fieldset class="mode"><legend>' + t('Quelle règle ?') + '</legend><div class="mode-choix">' +
                 '<label><input type="radio" name="regle" value="classique"' + (d.regle === 'classique' ? ' checked' : '') + '><span><b>' + t('Classique') + '</b><small>' + t('Le plus de points gagne') + '</small></span></label>' +
                 '<label><input type="radio" name="regle" value="enfants"' + (d.regle === 'enfants' ? ' checked' : '') + '><span><b>' + t('Version enfants') + '</b><small>' + t('Une carte de chaque couleur') + '</small></span></label></div></fieldset>';
@@ -613,7 +635,7 @@
             h += '<div class="actions actions--depart"><button class="btn btn--principal btn--grand" id="lancer-salon" type="button"' + (d.membres.length < 2 ? ' disabled' : '') + '>' + t('Lancer la partie') + '</button></div>';
         }
         else
-            h += '<p class="attente-salon">' + t('{nom} va lancer la partie…', { nom: esc(chef.nom) }) + '</p>';
+            h += '<p class="attente-salon">' + t(D.VOYAGES[D.voyage].nom) + ' · ' + t(D.VOYAGES[D.voyage].sous) + '<br>' + t('{nom} va lancer la partie…', { nom: esc(chef.nom) }) + '</p>';
         return h;
     }
     function brancherSalon() {
@@ -635,6 +657,9 @@
             else if (navigator.clipboard)
                 navigator.clipboard.writeText(texte + ' : ' + url).then(function () { b.textContent = t('Lien copié'); }, function () { });
         });
+        $$('input[name="voyage"]', el.accueil).forEach(function (r) {
+            r.addEventListener('change', function () { Son.jouer('clic'); choisirVoyage(r.value); cadrer(true); modifierSalon(function (d) { d.voyage = r.value; }); });
+        });
         $$('input[name="regle"]', el.accueil).forEach(function (r) {
             r.addEventListener('change', function () { Son.jouer('clic'); modifierSalon(function (d) { d.regle = r.value; }); });
         });
@@ -651,6 +676,7 @@
         Son.reveiller();
         Mus.demarrer();
         clearTimeout(minuteurBot);
+        choisirVoyage(etat.voyage);
         epoque++;
         ecran = 'jeu';
         occupe = false;
@@ -667,7 +693,7 @@
         majOutils();
         if (nouvelle) {
             Pl.vueEnsemble({ immediat: true });
-            dire(etat.mode === 'enfants' ? t('Bon voyage ! Réunis une carte de chaque couleur.') : t('Bon voyage ! Départ de Marrakech.'), { fort: true });
+            dire(etat.mode === 'enfants' ? t('Bon voyage ! Réunis une carte de chaque couleur.') : t('Bon voyage ! Départ de {ville}.', { ville: nomVille(ORDRE[0]) }), { fort: true });
             setTimeout(function () { if (ecran === 'jeu')
                 tourDe(); }, Fx.calme ? 200 : 1300);
         }
@@ -824,8 +850,9 @@
         if (!etat || ecran !== 'jeu' || etat.phase !== 'jeu')
             return Son.ambiance('');
         var k = M.indexCase(etat.joueurs[etat.actif].pas), c = G.cases[k], lon = c.x / 90 - 19, lat = 36.9 - c.y / 100;
-        var villes = { marrakech: 'ville', casablanca: 'ville', fes: 'ville', oujda: 'ville', tanger: 'mer', agadir: 'mer', dakhla: 'mer', laayoune: 'desert', guelmim: 'desert', tata: 'desert', zagora: 'desert', merzouga: 'desert' };
-        Son.ambiance(c.ville ? villes[c.ville] : c.mer || G.enMer(c.x - 45, c.y) ? 'mer' : lat < 30.6 || (lon > -5.3 && lat < 32.4) ? 'desert' : 'nature');
+        var villes = { marrakech: 'ville', casablanca: 'ville', fes: 'ville', oujda: 'ville', rabat: 'ville', meknes: 'ville', tetouan: 'ville', taza: 'ville', benimellal: 'ville', khenifra: 'ville', taroudant: 'ville', chefchaouen: 'ville',
+            tanger: 'mer', agadir: 'mer', dakhla: 'mer', essaouira: 'mer', safi: 'mer', eljadida: 'mer', larache: 'mer', alhoceima: 'mer', nador: 'mer', ifrane: 'nature' };
+        Son.ambiance(c.ville && villes[c.ville] ? villes[c.ville] : c.mer || G.enMer(c.x - 45, c.y) ? 'mer' : lat < 30.6 || (lon > -5.3 && lat < 32.4) ? 'desert' : 'nature');
     }
     async function lancer(parOrdinateur) {
         if (occupe || !etat || ecran !== 'jeu' || etat.phase !== 'jeu' || modaleOuverte())
@@ -959,7 +986,7 @@
         }
         if (etat.finisseur !== null && !dernierTourAnnonce) {
             dernierTourAnnonce = true;
-            dire(t('Retour à Marrakech : le tour de table se termine, puis on compte les points.'), { fort: true, duree: 3400 });
+            dire(t('Retour à {ville} : le tour de table se termine, puis on compte les points.', { ville: nomVille(ORDRE[0]) }), { fort: true, duree: 3400 });
             await pause(1700);
         }
         occupe = false;
@@ -1030,7 +1057,7 @@
     }
     function villeProche(i) {
         var c = G.cases[M.indexCase(etat.joueurs[i].pas)], mieux = null, dmin = 1e9;
-        Object.keys(D.VILLES).forEach(function (id) {
+        Object.keys(TDM.GUIDES).forEach(function (id) {
             var q = G.ville(id), d = Math.hypot(q.x - c.x, q.y - c.y);
             if (d < dmin) {
                 dmin = d;
@@ -1182,12 +1209,13 @@
             '<div class="arrivee-corps"><div class="page"><div class="page-tampon">' + A.tampon(id, { classe: 'frais' }) + '</div></div>' +
             '<div class="arrivee-gain"><p class="page-gain"><b>' + t('+1 tampon') + '</b> ' + t('dans le passeport') + (etat.mode === 'classique' ? ' <span>' + t('+1 point') + '</span>' : '') + '</p>' +
             '<p class="arrivee-mot">' + t('Le mot de darija à retenir') + '</p>' + darijaHTML(id) + '</div></div>' +
-            '<div class="actions"><button class="btn btn--clair guide" type="button">' + IC.explorer + t('Découvrir la ville') + '</button>' +
+            '<div class="actions">' + (TDM.GUIDES[id] ? '<button class="btn btn--clair guide" type="button">' + IC.explorer + t('Découvrir la ville') + '</button>' : '') +
             '<button class="btn btn--principal relever" type="button" autofocus>' + t('Relever le défi bonus') + '</button></div></div>', { titre: t('Arrivée à {ville}', { ville: tx(v, 'nom') }), classe: 'voile--ville' });
         setTimeout(function () { Son.jouer('tampon'); }, Fx.calme ? 0 : 330);
         annoncer(t('{nom} arrive à {ville}, {surnom}. Un tampon de plus dans le passeport.', { nom: j.nom, ville: tx(v, 'nom'), surnom: tx(v, 'surnom') }));
         brancherDarija(m.boite);
-        $('.guide', m.boite).addEventListener('click', function () { ouvrirFiche(id); });
+        if ($('.guide', m.boite))
+            $('.guide', m.boite).addEventListener('click', function () { ouvrirFiche(id); });
         await attendre(m, '.relever', i, 3000);
         while (el.modales.children.length > 1)
             await pause(300);
@@ -1198,7 +1226,13 @@
             M.defiReussi(etat, i, id);
             majHUD();
             var s = D.SOUVENIRS[id];
-            await tirerCarte(i, s.cle, {
+            if (!s) {
+                Son.jouer('fete');
+                dire(t('+1 point bonus pour {nom} !', { nom: j.nom }), { fort: true });
+                await pause(1100);
+            }
+            else
+                await tirerCarte(i, s.cle, {
                 titre: t('Un souvenir de {ville} pour {nom} !', { ville: esc(tx(v, 'nom')), nom: esc(j.nom) }), bouton: t('Garder le souvenir'),
                 message: etat.mode === 'enfants' ? t('{carte} rejoint les souvenirs de {nom}.', { carte: tx(s, 'nom'), nom: j.nom }) : t('{carte} : +1 point bonus pour {nom}.', { carte: tx(s, 'nom'), nom: j.nom })
             });
@@ -1209,7 +1243,7 @@
         return new Promise(function (resolu) {
             var enfants = etat.mode === 'enfants', nb = enfants ? 3 : 5, tirage = Math.random();
             var variante = tirage < 0.42 ? 'pointer' : tirage < 0.64 ? 'nommer' : 'photo';
-            var autres = melange(Object.keys(D.VILLES).filter(function (k) { return k !== id; }));
+            var autres = melange(ORDRE.filter(function (k) { return k !== id; }));
             var C = G.CADRE, R = G.dRegions, bonne = id, visuel, choixHTML = '', consigne;
             function fondCarte(points) {
                 return '<svg class="muette" viewBox="' + C.x + ' ' + C.y + ' ' + C.w + ' ' + C.h + '" role="group" aria-label="' + esc(t('Carte muette du Maroc')) + '">' +
@@ -1382,7 +1416,7 @@
             $('.infos', m.boite).addEventListener('click', function () { ouvrirEscale(id); });
         if (o.suite)
             $('.suivante', m.boite).addEventListener('click', function () {
-                var suivante = ORDRE[(ORDRE.indexOf(id) + 1) % ORDRE.length];
+                var suivante = guidees()[(guidees().indexOf(id) + 1) % guidees().length];
                 m.fermer().then(function () { visiter(suivante); });
             });
     }
@@ -1398,7 +1432,7 @@
         Pl.creerPions([]);
         el.decouverte.innerHTML = '<div class="decouverte-tete"><div><h2>' + t('Mode découverte') + '</h2><p>' + t('Touche une ville pour ouvrir son guide.') + '</p></div>' +
             '<div class="decouverte-outils"><button type="button" class="rond" id="dec-carte"></button><button type="button" class="btn btn--principal" id="dec-retour">' + t('Revenir à l’accueil') + '</button></div></div>' +
-            '<ul class="decouverte-villes">' + ORDRE.map(function (k) { return '<li><button type="button" class="puce" data-ville="' + k + '">' + esc(nomVille(k)) + '</button></li>'; }).join('') + '</ul>';
+            '<ul class="decouverte-villes">' + guidees().map(function (k) { return '<li><button type="button" class="puce" data-ville="' + k + '">' + esc(nomVille(k)) + '</button></li>'; }).join('') + '</ul>';
         function majBouton() { var sat = Pl.styleActuel() === 'sat', b = $('#dec-carte'); b.innerHTML = sat ? IC.dessin : IC.satellite; b.setAttribute('aria-label', sat ? t('Passer à la carte dessinée') : t('Passer à la vue satellite')); }
         majBouton();
         $('#dec-carte').addEventListener('click', function () { basculerCarte(); majBouton(); });
@@ -1441,8 +1475,8 @@
         h += '<div class="pass-onglets" role="tablist" aria-label="' + esc(t('Choisir un explorateur')) + '">' + etat.joueurs.map(function (x, i) {
             return '<button type="button" role="tab" aria-selected="' + (i === vu) + '" class="pass-onglet" data-i="' + i + '" style="--teinte:' + D.pion(x.pion).couleur + '" aria-label="' + esc(x.nom) + '">' + A.buste(x.pion) + '</button>';
         }).join('') + '</div></header><div class="pass-pages">';
-        h += '<section><h3>' + t('Carnet de voyage') + ' <span>' + j.tampons.length + ' / 12</span></h3>';
-        h += '<ol class="tampons">' + Object.keys(D.VILLES).map(function (id) {
+        h += '<section><h3>' + t('Carnet de voyage') + ' <span>' + j.tampons.length + ' / ' + ORDRE.length + '</span></h3>';
+        h += '<ol class="tampons">' + ORDRE.map(function (id) {
             var ok = j.tampons.indexOf(id) >= 0;
             return '<li class="' + (ok ? 'pose' : 'vide') + '">' + (ok ? '<button type="button" class="tampon-bouton" data-ville="' + id + '" aria-label="' + esc(t('Guide de {ville}', { ville: nomVille(id) })) + '">' + A.tampon(id) + '</button>' : '<span>' + esc(nomVille(id)) + '</span>') + '</li>';
         }).join('') + '</ol>';
@@ -1589,7 +1623,7 @@
             return;
         }
         var anciens = etat;
-        etat = M.creer({ mode: anciens.mode, joueurs: anciens.joueurs.map(function (j) { return { pion: j.pion, nom: j.nom, bot: j.bot }; }) });
+        etat = M.creer({ mode: anciens.mode, voyage: anciens.voyage, joueurs: anciens.joueurs.map(function (j) { return { pion: j.pion, nom: j.nom, bot: j.bot }; }) });
         M.sauver(etat);
         entrerEnJeu(true);
     }
