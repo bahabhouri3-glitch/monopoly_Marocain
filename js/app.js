@@ -10,7 +10,8 @@
     var vueGlobale = false;
     var dernierTourAnnonce = false;
     var minuteurBot = 0;
-    var choix = { actifs: { yasmine: true, omar: true, salma: false, adam: false }, bots: { omar: true, salma: true, adam: true }, noms: {}, mode: 'classique' };
+    var choix = { partie: 'ordi', nb: 2, moi: D.PIONS[0].id, noms: {}, mode: 'classique' };
+    var Res = TDM.reseau, ligne = null, codeVoulu = '', epoque = 0, tourEpoque = 0, monIdentite = '';
     var el = {};
     var deRot = { tours: 0 };
     var ORDRE = D.TRAJETS.map(function (x) { return x.de; });
@@ -40,6 +41,8 @@
     } }
     function annoncer(texte) { el.annonce.textContent = ''; setTimeout(function () { el.annonce.textContent = texte; }, 30); }
     function dire(texte, o) {
+        if (ligne && occupe && etat && monTour(etat.actif) && !(o && o.prive))
+            signaler({ t: 'dire', x: texte, o: o });
         var b = document.createElement('div');
         b.className = 'toast' + (o && o.fort ? ' toast--fort' : '');
         b.textContent = typo(texte);
@@ -157,6 +160,7 @@
     }
     function afficherAccueil() {
         clearTimeout(minuteurBot);
+        fermerLigne();
         etat = null;
         occupe = false;
         ecran = 'accueil';
@@ -165,84 +169,44 @@
         Pl.creerPions([]);
         Pl.montrerVille(null);
         Pl.lumiere(0);
+        montrerPage('menu');
+        cadrer(true);
+    }
+    function montrerPage(page) {
+        var P = { menu: [htmlMenu, brancherMenu], reglages: [htmlReglages, brancherReglages], ligne: [htmlLigne, brancherLigne], salon: [htmlSalon, brancherSalon] }[page];
+        var a = $('.affiche', el.accueil);
+        if (a && a.classList.contains('affiche--' + page))
+            a.innerHTML = P[0]();
+        else {
+            el.accueil.innerHTML = '<div class="affiche affiche--' + page + '">' + P[0]() + '</div>';
+            el.accueil.scrollTop = 0;
+        }
+        P[1]();
+    }
+    function boutonJeu(id, icone, titre, sous) {
+        return '<button type="button" class="choix-jeu" id="' + id + '">' + icone + '<b>' + titre + '</b><small>' + sous + '</small></button>';
+    }
+    function htmlMenu() {
         var svg = M.charger(), h = '';
-        h += '<div class="affiche"><div class="ruban ruban--titre"><h1>' + t('Tour du Maroc') + '</h1></div>';
+        h += '<div class="ruban ruban--titre"><h1>' + t('Tour du Maroc') + '</h1></div>';
         h += '<p class="affiche-sous">' + t('Explore les montagnes, les forêts, le désert et la côte.') + '</p>';
-        h += '<p class="affiche-infos"><span>' + t('1 à 4 joueurs') + '</span><span>' + t('dès 7 ans') + '</span></p>';
         if (svg) {
             h += '<div class="reprise"><p>' + t('Une partie attend : c’est au tour de {nom}.', { nom: '<b>' + esc(svg.joueurs[svg.actif].nom) + '</b>' }) + '</p><button class="btn btn--principal" id="reprendre" type="button">' + t('Reprendre la partie') + '</button></div>';
         }
-        var solo = humains().length <= 1;
-        h += '<fieldset class="mode mode--partie"><legend>' + t('Comment jouer ?') + '</legend><div class="mode-choix">' +
-            '<label><input type="radio" name="partie" value="solo"' + (solo ? ' checked' : '') + '><span><b>' + t('Seul') + '</b><small>' + t('Contre l’ordinateur') + '</small></span></label>' +
-            '<label><input type="radio" name="partie" value="groupe"' + (solo ? '' : ' checked') + '><span><b>' + t('À plusieurs') + '</b><small>' + t('Sur le même écran') + '</small></span></label></div></fieldset>';
-        h += '<fieldset class="equipe"><legend>' + t('Qui part en voyage ?') + '</legend><div class="equipe-grille">';
-        D.PIONS.forEach(function (p) {
-            var on = !!choix.actifs[p.id], bot = !!choix.bots[p.id];
-            h += '<div class="explorateur' + (on ? ' choisi' : '') + '" data-pion="' + p.id + '" style="--teinte:' + p.couleur + ';--teinte-claire:' + p.clair + '">' +
-                '<button type="button" class="explorateur-pion" aria-pressed="' + on + '" aria-label="' + esc(p.nom) + '">' + A.pion(p.id) + '<span class="coche" aria-hidden="true"></span></button>' +
-                '<input type="text" maxlength="12" value="' + esc(choix.noms[p.id] || p.nom) + '" aria-label="' + esc(t('Prénom')) + '" autocomplete="off" spellcheck="false">' +
-                '<button type="button" class="qui-joue" aria-pressed="' + bot + '" aria-label="' + esc(t('Confier {nom} à l’ordinateur', { nom: p.nom })) + '">' + pastille(bot) + '</button></div>';
-        });
-        h += '</div><p class="equipe-aide" id="equipe-aide">' + aideEquipe() + '</p></fieldset>';
-        h += '<fieldset class="mode"><legend>' + t('Quelle règle ?') + '</legend><div class="mode-choix">' +
-            '<label><input type="radio" name="mode" value="classique"' + (choix.mode === 'classique' ? ' checked' : '') + '><span><b>' + t('Classique') + '</b><small>' + t('Le plus de points gagne') + '</small></span></label>' +
-            '<label><input type="radio" name="mode" value="enfants"' + (choix.mode === 'enfants' ? ' checked' : '') + '><span><b>' + t('Version enfants') + '</b><small>' + t('Une carte de chaque couleur') + '</small></span></label></div></fieldset>';
-        h += '<div class="actions actions--depart"><button class="btn btn--principal btn--grand" id="commencer" type="button">' + (svg ? t('Nouvelle partie') : t('Commencer le voyage')) + '</button></div>' +
-            '<div class="actions actions--plus"><button class="btn btn--clair" id="explorer" type="button">' + IC.explorer + t('Explorer la carte') + '</button>' +
+        h += '<div class="menu-jeu">' + boutonJeu('jouer-ordi', IC.ordinateur, t('Contre l’ordinateur'), t('Tu joues seul')) +
+            boutonJeu('jouer-local', IC.groupe, t('À plusieurs'), t('Sur le même écran')) +
+            boutonJeu('jouer-ligne', IC.monde, t('En ligne'), t('Chacun chez soi, avec un code')) + '</div>';
+        h += '<div class="actions actions--plus"><button class="btn btn--clair" id="explorer" type="button">' + IC.explorer + t('Explorer la carte') + '</button>' +
             '<button class="btn btn--clair" id="lire-regles" type="button">' + t('Lire la règle') + '</button></div>';
         h += '<p class="affiche-pied"><button type="button" class="lien" id="voir-credits">' + t('Crédits photos') + '</button>' +
-            (TDM.AR_PRET ? '<button type="button" class="lien" id="changer-langue" lang="' + (TDM.langue === 'ar' ? 'fr' : 'ar') + '">' + IC.langue + (TDM.langue === 'ar' ? 'Français' : 'العربية') + '</button>' : '') + '</p></div>';
-        el.accueil.innerHTML = h;
-        $$('.explorateur', el.accueil).forEach(function (bloc) {
-            var id = bloc.getAttribute('data-pion'), bouton = $('.explorateur-pion', bloc), champ = $('input', bloc), qui = $('.qui-joue', bloc);
-            bouton.addEventListener('click', function () {
-                var nb = D.PIONS.filter(function (p) { return choix.actifs[p.id]; }).length;
-                if (choix.actifs[id] && nb <= 2) {
-                    $('#equipe-aide').textContent = t('Il faut au moins 2 explorateurs pour partir.');
-                    bloc.classList.add('refus');
-                    setTimeout(function () { bloc.classList.remove('refus'); }, 400);
-                    return;
-                }
-                var seul = humains().length <= 1;
-                choix.actifs[id] = !choix.actifs[id];
-                bloc.classList.toggle('choisi', choix.actifs[id]);
-                bouton.setAttribute('aria-pressed', String(choix.actifs[id]));
-                if (choix.actifs[id] && seul && humains().length > 1)
-                    choix.bots[id] = true;
-                if (!humains().length)
-                    choix.bots[actifs()[0].id] = false;
-                majEquipe();
-                Son.jouer('clic');
-            });
-            champ.addEventListener('input', function () { choix.noms[id] = champ.value; });
-            champ.addEventListener('focus', function () { champ.select(); });
-            qui.addEventListener('click', function () {
-                if (!choix.actifs[id]) {
-                    bouton.click();
-                    return;
-                }
-                if (!choix.bots[id] && humains().length <= 1) {
-                    $('#equipe-aide').textContent = t('Il faut au moins un joueur.');
-                    bloc.classList.add('refus');
-                    setTimeout(function () { bloc.classList.remove('refus'); }, 400);
-                    return;
-                }
-                choix.bots[id] = !choix.bots[id];
-                majEquipe();
-                Son.jouer('clic');
-            });
-        });
-        $$('input[name="partie"]', el.accueil).forEach(function (r) {
-            r.addEventListener('change', function () {
-                var moi = (humains()[0] || actifs()[0]).id;
-                D.PIONS.forEach(function (p) { choix.bots[p.id] = r.value === 'solo' && p.id !== moi; });
-                majEquipe();
-                Son.jouer('clic');
-            });
-        });
-        $$('input[name="mode"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.mode = r.value; Son.jouer('clic'); }); });
-        $('#commencer').addEventListener('click', nouvellePartie);
+            (TDM.AR_PRET ? '<button type="button" class="lien" id="changer-langue" lang="' + (TDM.langue === 'ar' ? 'fr' : 'ar') + '">' + IC.langue + (TDM.langue === 'ar' ? 'Français' : 'العربية') + '</button>' : '') + '</p>';
+        return h;
+    }
+    function brancherMenu() {
+        var svg = M.charger();
+        $('#jouer-ordi').addEventListener('click', function () { choix.partie = 'ordi'; Son.jouer('clic'); montrerPage('reglages'); });
+        $('#jouer-local').addEventListener('click', function () { choix.partie = 'local'; Son.jouer('clic'); montrerPage('reglages'); });
+        $('#jouer-ligne').addEventListener('click', function () { Son.jouer('clic'); montrerPage('ligne'); });
         $('#explorer').addEventListener('click', function () { entrerDecouverte(); });
         $('#lire-regles').addEventListener('click', function () { ouvrirRegles(); });
         $('#voir-credits').addEventListener('click', ouvrirCredits);
@@ -250,40 +214,441 @@
             $('#changer-langue').addEventListener('click', function () { changerLangue(TDM.langue === 'ar' ? 'fr' : 'ar'); });
         if (svg)
             $('#reprendre').addEventListener('click', function () { etat = svg; entrerEnJeu(false); });
-        cadrer(true);
     }
-    function pastille(bot) {
-        return bot ? IC.ordinateur + '<span class="qj-long">' + t('Ordinateur') + '</span><span class="qj-court">' + t('Ordi') + '</span>' : IC.personne + '<span>' + t('Joueur') + '</span>';
+    function participants() {
+        var ids = D.PIONS.map(function (p) { return p.id; });
+        if (choix.partie === 'ordi')
+            ids = [choix.moi].concat(ids.filter(function (id) { return id !== choix.moi; }));
+        return ids.slice(0, choix.nb);
     }
-    function actifs() { return D.PIONS.filter(function (p) { return choix.actifs[p.id]; }); }
-    function humains() { return actifs().filter(function (p) { return !choix.bots[p.id]; }); }
-    function aideEquipe() {
-        return humains().length <= 1 ? t('Tu joues contre l’ordinateur. Touche un explorateur pour ajouter ou retirer un adversaire.') : t('Touche un explorateur pour l’ajouter ou le retirer. Chacun joue à son tour sur le même écran.');
+    function htmlReglages() {
+        var ordi = choix.partie === 'ordi', h = '';
+        h += '<div class="page-tete"><button type="button" class="btn btn--rond" id="retour" aria-label="' + esc(t('Retour')) + '">' + IC.retour + '</button><h2>' + (ordi ? t('Contre l’ordinateur') : t('À plusieurs')) + '</h2></div>';
+        h += '<fieldset class="mode"><legend>' + t('Combien de joueurs ?') + '</legend><div class="mode-choix mode-choix--nb">' + [2, 3, 4].map(function (n) {
+            return '<label><input type="radio" name="nb" value="' + n + '"' + (choix.nb === n ? ' checked' : '') + '><span><b>' + n + '</b></span></label>';
+        }).join('') + '</div></fieldset>';
+        h += '<fieldset class="equipe"><legend>' + (ordi ? t('Ton explorateur') : t('Les explorateurs')) + '</legend><div class="equipe-grille" id="equipe"></div><p class="equipe-aide">' +
+            (ordi ? t('Touche l’explorateur que tu veux jouer.') : t('Écris le prénom de chaque joueur.')) + '</p></fieldset>';
+        h += '<fieldset class="mode"><legend>' + t('Quelle règle ?') + '</legend><div class="mode-choix">' +
+            '<label><input type="radio" name="mode" value="classique"' + (choix.mode === 'classique' ? ' checked' : '') + '><span><b>' + t('Classique') + '</b><small>' + t('Le plus de points gagne') + '</small></span></label>' +
+            '<label><input type="radio" name="mode" value="enfants"' + (choix.mode === 'enfants' ? ' checked' : '') + '><span><b>' + t('Version enfants') + '</b><small>' + t('Une carte de chaque couleur') + '</small></span></label></div></fieldset>';
+        h += '<div class="actions actions--depart"><button class="btn btn--principal btn--grand" id="commencer" type="button">' + t('Commencer le voyage') + '</button></div>';
+        return h;
     }
-    function majEquipe() {
-        var solo = humains().length <= 1;
-        if (solo)
-            D.PIONS.forEach(function (p) { if (!choix.actifs[p.id]) choix.bots[p.id] = true; });
+    function rendreEquipe() {
+        var ordi = choix.partie === 'ordi', ici = participants();
+        $('#equipe').innerHTML = D.PIONS.map(function (p) {
+            var rang = ici.indexOf(p.id), on = rang >= 0, moi = !ordi || rang === 0;
+            return '<div class="explorateur' + (on ? ' choisi' : '') + '" data-pion="' + p.id + '" style="--teinte:' + p.couleur + ';--teinte-claire:' + p.clair + '">' +
+                '<button type="button" class="explorateur-pion"' + (ordi ? ' aria-pressed="' + (rang === 0) + '"' : ' tabindex="-1"') + ' aria-label="' + esc(p.nom) + '">' + A.pion(p.id) + '<span class="coche" aria-hidden="true"></span></button>' +
+                '<input type="text" maxlength="12" value="' + esc(on && moi && choix.noms[p.id] || p.nom) + '" aria-label="' + esc(t('Prénom')) + '" autocomplete="off" spellcheck="false"' + (on && moi ? '' : ' disabled') + '>' +
+                (ordi && on ? '<span class="role' + (rang ? ' role--ordi' : '') + '">' + (rang ? IC.ordinateur + t('Ordi') : IC.personne + t('Toi')) + '</span>' : '') + '</div>';
+        }).join('');
         $$('.explorateur', el.accueil).forEach(function (bloc) {
-            var id = bloc.getAttribute('data-pion'), qui = $('.qui-joue', bloc), bot = !!choix.bots[id];
-            qui.setAttribute('aria-pressed', String(bot));
-            qui.innerHTML = pastille(bot);
+            var id = bloc.getAttribute('data-pion'), champ = $('input', bloc);
+            $('.explorateur-pion', bloc).addEventListener('click', function () {
+                if (choix.partie !== 'ordi' || choix.moi === id)
+                    return;
+                choix.moi = id;
+                Son.jouer('clic');
+                rendreEquipe();
+            });
+            champ.addEventListener('input', function () { choix.noms[id] = champ.value; });
+            champ.addEventListener('focus', function () { champ.select(); });
         });
-        $$('input[name="partie"]', el.accueil).forEach(function (r) { r.checked = (r.value === 'solo') === solo; });
-        $('#equipe-aide').textContent = aideEquipe();
+    }
+    function brancherReglages() {
+        rendreEquipe();
+        $('#retour').addEventListener('click', function () { Son.jouer('clic'); montrerPage('menu'); });
+        $$('input[name="nb"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.nb = +r.value; Son.jouer('clic'); rendreEquipe(); }); });
+        $$('input[name="mode"]', el.accueil).forEach(function (r) { r.addEventListener('change', function () { choix.mode = r.value; Son.jouer('clic'); }); });
+        $('#commencer').addEventListener('click', nouvellePartie);
     }
     function nouvellePartie() {
-        var joueurs = D.PIONS.filter(function (p) { return choix.actifs[p.id]; }).map(function (p) {
-            return { pion: p.id, nom: String(choix.noms[p.id] || p.nom).trim().slice(0, 12) || p.nom, bot: !!choix.bots[p.id] };
+        var ordi = choix.partie === 'ordi';
+        var joueurs = participants().map(function (id, k) {
+            var p = D.pion(id), moi = !ordi || k === 0;
+            return { pion: id, nom: String(moi && choix.noms[id] || p.nom).trim().slice(0, 12) || p.nom, bot: !moi };
         });
         etat = M.creer({ mode: choix.mode, joueurs: joueurs });
         M.sauver(etat);
         entrerEnJeu(true);
     }
+    function memo(cle, valeur) {
+        try {
+            if (valeur === undefined)
+                return window.localStorage.getItem('tour-du-maroc:' + cle);
+            window.localStorage.setItem('tour-du-maroc:' + cle, valeur);
+        }
+        catch (e) { }
+        return null;
+    }
+    function idSession() {
+        if (monIdentite)
+            return monIdentite;
+        try {
+            monIdentite = window.sessionStorage.getItem('tour-du-maroc:moi') || '';
+        }
+        catch (e) { }
+        if (!monIdentite) {
+            monIdentite = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+            try {
+                window.sessionStorage.setItem('tour-du-maroc:moi', monIdentite);
+            }
+            catch (e) { }
+        }
+        return monIdentite;
+    }
+    function identite(v) {
+        var ancien = null;
+        try {
+            ancien = JSON.parse(memo('salon') || 'null');
+        }
+        catch (e) { }
+        if (ancien && ancien.code === v.code && v.presents.indexOf(ancien.id) < 0 && v.donnees.membres.some(function (m) { return m.id === ancien.id; }))
+            return ancien.id;
+        return idSession();
+    }
+    function monTour(i) {
+        return !ligne || ligne.pour === i || (ligne.doc.membres[i] || {}).id === ligne.moi;
+    }
+    function ici(m) { return m.id === ligne.moi || ligne.presents.indexOf(m.id) >= 0; }
+    function hote() { return ligne.doc.membres.filter(ici)[0] || ligne.doc.membres[0]; }
+    function estHote() { return hote().id === ligne.moi; }
+    function fermerModales() { $$('.voile', el.modales).forEach(function (v) { v.remove(); }); }
+    function nouvelleManche(d) {
+        d.phase = 'jeu';
+        d.tour = 0;
+        d.etat = M.creer({ mode: d.regle, joueurs: d.membres.map(function (m) { return { pion: m.pion, nom: m.nom, bot: false }; }) });
+    }
+    function htmlLigne() {
+        var dernier = null;
+        try {
+            dernier = JSON.parse(memo('salon') || 'null');
+        }
+        catch (e) { }
+        if (!codeVoulu && dernier && /^[A-Z0-9]{5}$/.test(dernier.code))
+            codeVoulu = dernier.code;
+        return '<div class="page-tete"><button type="button" class="btn btn--rond" id="retour" aria-label="' + esc(t('Retour')) + '">' + IC.retour + '</button><h2>' + t('En ligne') + '</h2></div>' +
+            '<p class="affiche-sous">' + t('Chacun joue sur son téléphone, de chez lui.') + '</p>' +
+            '<label class="champ"><span>' + t('Ton prénom') + '</span><input type="text" id="prenom" maxlength="12" value="' + esc(memo('prenom') || '') + '" autocomplete="off" spellcheck="false"></label>' +
+            '<div class="actions actions--ligne"><button class="btn btn--principal btn--grand" id="creer-salon" type="button">' + t('Créer un salon') + '</button></div>' +
+            '<p class="ou">' + t('ou rejoins un salon') + '</p>' +
+            '<label class="champ"><span>' + t('Code du salon') + '</span><input type="text" id="code-salon" maxlength="5" value="' + esc(codeVoulu) + '" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>' +
+            '<div class="actions actions--ligne"><button class="btn btn--clair btn--grand" id="rejoindre-salon" type="button">' + t('Rejoindre') + '</button></div>' +
+            '<p class="etat-ligne" id="etat-ligne" role="status"></p>';
+    }
+    function brancherLigne() {
+        var pris = false;
+        function etatLigne(texte, erreur) {
+            var p = $('#etat-ligne');
+            if (p) {
+                p.textContent = texte;
+                p.classList.toggle('erreur', !!erreur);
+            }
+        }
+        function agir(action) {
+            var n = String($('#prenom').value || '').trim().slice(0, 12);
+            if (pris)
+                return;
+            if (!n) {
+                etatLigne(t('Écris d’abord ton prénom.'), true);
+                focus($('#prenom'));
+                return;
+            }
+            memo('prenom', n);
+            pris = true;
+            Son.reveiller();
+            etatLigne(t('Connexion au serveur… Cela peut prendre une minute s’il dormait.'));
+            Res.reveiller().then(function () { return action(n); }).then(function (erreur) {
+                pris = false;
+                if (erreur)
+                    etatLigne(erreur, true);
+            }, function () {
+                pris = false;
+                etatLigne(t('Le serveur ne répond pas. Vérifie ta connexion et réessaie.'), true);
+            });
+        }
+        $('#retour').addEventListener('click', function () { Son.jouer('clic'); codeVoulu = ''; montrerPage('menu'); });
+        $('#creer-salon').addEventListener('click', function () { agir(creerSalon); });
+        $('#code-salon').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+        $('#rejoindre-salon').addEventListener('click', function () {
+            var code = String($('#code-salon').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (code.length !== 5) {
+                etatLigne(t('Le code a 5 lettres ou chiffres.'), true);
+                focus($('#code-salon'));
+                return;
+            }
+            agir(function (n) { return rejoindreSalon(code, n); });
+        });
+        Res.reveiller().catch(function () { });
+    }
+    function creerSalon(n) {
+        var id = idSession();
+        return Res.creer({ phase: 'attente', regle: choix.mode, tour: 0, membres: [{ id: id, nom: n, pion: D.PIONS[0].id }], etat: null }).then(function (r) {
+            if (r.statut !== 200)
+                return t('Trop de salons sont ouverts. Réessaie dans quelques minutes.');
+            ouvrirLigne(r.corps, id);
+            return null;
+        });
+    }
+    function rejoindreSalon(code, n) {
+        function essai(k) {
+            return Res.lire(code).then(function (r) {
+                if (r.statut !== 200)
+                    return t('Salon introuvable. Vérifie le code.');
+                var v = r.corps, d = v.donnees, id = identite(v);
+                if (d.membres.some(function (m) { return m.id === id; })) {
+                    ouvrirLigne(v, id);
+                    return null;
+                }
+                if (d.phase !== 'attente')
+                    return t('Cette partie a déjà commencé.');
+                if (d.membres.length >= 4)
+                    return t('Ce salon est complet : 4 joueurs au maximum.');
+                var pions = d.membres.map(function (m) { return m.pion; });
+                d.membres.push({ id: id, nom: n, pion: D.PIONS.filter(function (p) { return pions.indexOf(p.id) < 0; })[0].id });
+                return Res.ecrire(code, v.version + 1, d).then(function (e) {
+                    if (e.statut === 200) {
+                        v.version = e.corps.version;
+                        ouvrirLigne(v, id);
+                        return null;
+                    }
+                    return k < 5 ? essai(k + 1) : t('Le salon est très demandé. Réessaie.');
+                });
+            });
+        }
+        return essai(0);
+    }
+    function ouvrirLigne(v, id) {
+        fermerLigne();
+        var l = ligne = { code: v.code, moi: id, version: v.version, doc: v.donnees, presents: v.presents, file: Promise.resolve(), envois: Promise.resolve(), envoi: 0, pour: -1, depuis: {}, debut: 0, applique: 0, flux: null, garde: 0 };
+        codeVoulu = '';
+        memo('salon', JSON.stringify({ code: l.code, id: id }));
+        l.flux = Res.ecouter(l.code, id, {
+            etat: function (e, frais) { if (ligne === l)
+                recevoirEtat(e, frais); },
+            signal: function (s) { if (ligne === l)
+                recevoirSignal(s); },
+            perdu: function () { if (ligne === l)
+                retablir(); }
+        });
+        l.garde = setInterval(function () { if (ligne === l)
+            veiller(); }, 4000);
+        appliquerSalon();
+    }
+    function fermerLigne() {
+        if (!ligne)
+            return;
+        clearInterval(ligne.garde);
+        ligne.flux.fermer();
+        ligne = null;
+    }
+    function retablir() {
+        var l = ligne;
+        Res.lire(l.code).then(function (r) {
+            if (r.statut === 404)
+                return Res.creer(l.doc, l.code, l.version);
+        }).then(function () { if (ligne === l)
+            l.flux.rouvrir(); }, function () { setTimeout(function () { if (ligne === l)
+            retablir(); }, 3000); });
+    }
+    function modifierSalon(transforme) {
+        var l = ligne;
+        function essai(k) {
+            var d = JSON.parse(JSON.stringify(l.doc));
+            transforme(d);
+            return Res.ecrire(l.code, l.version + 1, d).then(function (r) {
+                if (ligne !== l)
+                    return false;
+                if (r.statut === 200) {
+                    l.version = r.corps.version;
+                    l.doc = d;
+                    return true;
+                }
+                if (r.statut === 409 && k < 5) {
+                    l.version = r.corps.version;
+                    l.doc = r.corps.donnees;
+                    return essai(k + 1);
+                }
+                return false;
+            });
+        }
+        return essai(0).catch(function () { return false; });
+    }
+    function recevoirEtat(v, frais) {
+        var l = ligne, maintenant = Date.now();
+        v.donnees.membres.forEach(function (m) {
+            if (v.presents.indexOf(m.id) >= 0)
+                delete l.depuis[m.id];
+            else if (!l.depuis[m.id])
+                l.depuis[m.id] = maintenant;
+        });
+        l.presents = v.presents;
+        if (v.version === l.envoi && !frais)
+            return;
+        if (v.version > l.version || (frais && v.version !== l.version)) {
+            l.version = v.version;
+            l.doc = v.donnees;
+            l.file = l.file.then(appliquerSalon).catch(function () { });
+        }
+        else if (ecran === 'accueil')
+            montrerPage('salon');
+    }
+    function recevoirSignal(s) {
+        var l = ligne;
+        l.file = l.file.then(function () {
+            if (ligne !== l || !etat || ecran !== 'jeu' || !s)
+                return;
+            if (s.t === 'de') {
+                Son.jouer('de');
+                return animerDe(s.v);
+            }
+            if (s.t === 'pas')
+                return Pl.deplacerPion(s.i, s.chemin, { surPas: function (c) { Son.jouer(c.mer ? 'plouf' : 'pas'); } });
+            if (s.t === 'dire')
+                dire(s.x, s.o);
+        }).catch(function () { });
+    }
+    function signaler(s) {
+        var l = ligne;
+        l.envois = l.envois.then(function () { return Res.signal(l.code, l.moi, s); });
+    }
+    function appliquerSalon() {
+        var l = ligne;
+        if (!l || l.applique === l.version)
+            return;
+        l.applique = l.version;
+        var d = l.doc;
+        if (d.phase === 'attente' || !d.etat) {
+            if (ecran === 'accueil')
+                montrerPage('salon');
+            return;
+        }
+        if (ecran !== 'jeu' || l.debut !== d.etat.debut) {
+            l.debut = d.etat.debut;
+            l.pour = -1;
+            fermerModales();
+            etat = JSON.parse(JSON.stringify(d.etat));
+            entrerEnJeu(!d.tour);
+            if (etat.phase !== 'jeu')
+                finDePartie();
+            return;
+        }
+        epoque++;
+        l.pour = -1;
+        etat = JSON.parse(JSON.stringify(d.etat));
+        Pl.ranger(etat, true);
+        Pl.lumiere(M.progression(etat));
+        majHUD();
+        occupe = false;
+        if (etat.phase !== 'jeu')
+            return finDePartie();
+        tourDe();
+    }
+    function publier() {
+        var l = ligne, d = JSON.parse(JSON.stringify(l.doc));
+        if (l.pour >= 0) {
+            etat.joueurs[l.pour].bot = false;
+            l.pour = -1;
+        }
+        d.etat = JSON.parse(JSON.stringify(etat));
+        d.phase = etat.phase === 'jeu' ? 'jeu' : 'fin';
+        d.tour = (d.tour || 0) + 1;
+        function essai(k) {
+            l.envoi = l.version + 1;
+            return Res.ecrire(l.code, l.envoi, d).then(function (r) {
+                l.envoi = 0;
+                if (ligne !== l)
+                    return false;
+                if (r.statut === 200) {
+                    l.version = r.corps.version;
+                    l.doc = d;
+                    return true;
+                }
+                if (r.statut === 409) {
+                    recevoirEtat(r.corps, true);
+                    return false;
+                }
+                throw new Error('relais');
+            }).catch(function () {
+                l.envoi = 0;
+                if (ligne !== l)
+                    return false;
+                if (!k)
+                    dire(t('Connexion perdue. Nouvelle tentative…'), { prive: true });
+                return new Promise(function (ok) { setTimeout(ok, 2500); }).then(function () { return ligne === l ? essai(k + 1) : false; });
+            });
+        }
+        return l.envois.then(function () { return essai(0); });
+    }
+    function veiller() {
+        var l = ligne;
+        if (!etat || ecran !== 'jeu' || etat.phase !== 'jeu' || occupe || l.pour >= 0)
+            return;
+        var m = l.doc.membres[etat.actif];
+        if (!m || m.id === l.moi || !estHote() || !l.depuis[m.id] || Date.now() - l.depuis[m.id] < 20000)
+            return;
+        l.pour = etat.actif;
+        etat.joueurs[etat.actif].bot = true;
+        dire(t('{nom} est hors ligne : l’ordinateur joue à sa place.', { nom: m.nom }), { prive: true });
+        tourDe();
+    }
+    function htmlSalon() {
+        var l = ligne, d = l.doc, chef = hote(), moi = chef.id === l.moi, h = '';
+        h += '<div class="page-tete"><button type="button" class="btn btn--rond" id="retour" aria-label="' + esc(t('Quitter le salon')) + '">' + IC.retour + '</button><h2>' + t('Salon') + '</h2></div>';
+        h += '<div class="code-salon"><small>' + t('Code à donner aux autres joueurs') + '</small><b>' + esc(l.code) + '</b><button type="button" class="btn" id="partager">' + t('Partager le code') + '</button></div>';
+        h += '<ul class="membres">' + d.membres.map(function (m) {
+            return '<li class="' + (ici(m) ? '' : 'absent') + '" style="--teinte:' + D.pion(m.pion).couleur + '"><span class="membre-pion">' + A.buste(m.pion) + '</span><b>' + esc(m.nom) + '</b>' +
+                '<small>' + (m.id === l.moi ? t('toi') : !ici(m) ? t('hors ligne') : m.id === chef.id ? t('hôte') : t('en ligne')) + '</small></li>';
+        }).join('') + '</ul>';
+        if (moi) {
+            h += '<fieldset class="mode"><legend>' + t('Quelle règle ?') + '</legend><div class="mode-choix">' +
+                '<label><input type="radio" name="regle" value="classique"' + (d.regle === 'classique' ? ' checked' : '') + '><span><b>' + t('Classique') + '</b><small>' + t('Le plus de points gagne') + '</small></span></label>' +
+                '<label><input type="radio" name="regle" value="enfants"' + (d.regle === 'enfants' ? ' checked' : '') + '><span><b>' + t('Version enfants') + '</b><small>' + t('Une carte de chaque couleur') + '</small></span></label></div></fieldset>';
+            h += '<p class="equipe-aide">' + (d.membres.length < 2 ? t('Dès qu’un autre joueur entre le code, tu peux lancer la partie.') : t('Tout le monde est là ? Lance la partie.')) + '</p>';
+            h += '<div class="actions actions--depart"><button class="btn btn--principal btn--grand" id="lancer-salon" type="button"' + (d.membres.length < 2 ? ' disabled' : '') + '>' + t('Lancer la partie') + '</button></div>';
+        }
+        else
+            h += '<p class="attente-salon">' + t('{nom} va lancer la partie…', { nom: esc(chef.nom) }) + '</p>';
+        return h;
+    }
+    function brancherSalon() {
+        var l = ligne;
+        $('#retour').addEventListener('click', function () {
+            Son.jouer('clic');
+            function fin() {
+                if (ligne === l)
+                    fermerLigne();
+                montrerPage('ligne');
+            }
+            modifierSalon(function (d) { d.membres = d.membres.filter(function (m) { return m.id !== l.moi; }); }).then(fin, fin);
+        });
+        $('#partager').addEventListener('click', function () {
+            var b = this, url = window.location.href.split(/[?#]/)[0] + '?salon=' + l.code;
+            var texte = t('Rejoins ma partie de Tour du Maroc avec le code {code}', { code: l.code });
+            if (navigator.share)
+                navigator.share({ title: t('Tour du Maroc'), text: texte, url: url }).catch(function () { });
+            else if (navigator.clipboard)
+                navigator.clipboard.writeText(texte + ' : ' + url).then(function () { b.textContent = t('Lien copié'); }, function () { });
+        });
+        $$('input[name="regle"]', el.accueil).forEach(function (r) {
+            r.addEventListener('change', function () { Son.jouer('clic'); modifierSalon(function (d) { d.regle = r.value; }); });
+        });
+        if ($('#lancer-salon'))
+            $('#lancer-salon').addEventListener('click', function () {
+                this.disabled = true;
+                modifierSalon(nouvelleManche).then(function (ok) {
+                    if (ligne === l)
+                        appliquerSalon();
+                });
+            });
+    }
     function entrerEnJeu(nouvelle) {
         Son.reveiller();
         Mus.demarrer();
         clearTimeout(minuteurBot);
+        epoque++;
         ecran = 'jeu';
         occupe = false;
         vueGlobale = false;
@@ -371,13 +736,13 @@
         regler(el.btnMenu, IC.maison, t('Menu'));
     }
     function basculerCarte() { Pl.style(Pl.styleActuel() === 'sat' ? 'dessin' : 'sat'); majOutils(); }
-    function basculerMusique() { var on = Mus.basculer(); majOutils(); dire(on ? t('Musique d’ambiance activée.') : t('Musique coupée.')); }
-    function basculerVoix() { var on = Voix.basculer(); majOutils(); dire(on ? t('Les cartes seront lues à voix haute.') : t('Lecture à voix haute arrêtée.')); if (on)
+    function basculerMusique() { var on = Mus.basculer(); majOutils(); dire(on ? t('Musique d’ambiance activée.') : t('Musique coupée.'), { prive: true }); }
+    function basculerVoix() { var on = Voix.basculer(); majOutils(); dire(on ? t('Les cartes seront lues à voix haute.') : t('Lecture à voix haute arrêtée.'), { prive: true }); if (on)
         Voix.dire(t('Les cartes seront lues à voix haute.')); }
     function tourDe() {
         if (!etat || etat.phase !== 'jeu' || ecran !== 'jeu')
             return;
-        var j = etat.joueurs[etat.actif], bot = !!j.bot;
+        var j = etat.joueurs[etat.actif], loin = !monTour(etat.actif), bot = !!j.bot || loin;
         Pl.actif(etat.actif);
         majHUD();
         if (!vueGlobale)
@@ -388,10 +753,14 @@
         $('.lancer-texte b', el.lancer).textContent = t('Lancer le dé');
         $('.lancer-qui', el.lancer).textContent = bot ? t('{nom} joue…', { nom: j.nom }) : t('{nom}, à toi !', { nom: j.nom });
         annoncer(t('Au tour de {nom}.', { nom: j.nom }));
+        if (loin)
+            return;
         if (bot)
             armerBot();
         else if (!modaleOuverte() && !tiroirOuvert)
             focus(el.lancer);
+        if (ligne && !bot)
+            dire(t('C’est à toi de jouer !'), { prive: true });
     }
     function armerBot() {
         clearTimeout(minuteurBot);
@@ -418,9 +787,10 @@
     async function lancer(parOrdinateur) {
         if (occupe || !etat || ecran !== 'jeu' || etat.phase !== 'jeu' || modaleOuverte())
             return;
-        if (estBot(etat.actif) && parOrdinateur !== true)
+        if (!monTour(etat.actif) || (estBot(etat.actif) && parOrdinateur !== true))
             return;
         occupe = true;
+        tourEpoque = epoque;
         el.lancer.disabled = true;
         el.lancer.classList.remove('pret');
         var i = etat.actif, j = etat.joueurs[i];
@@ -431,6 +801,8 @@
         Pl.viserCase(j.pas);
         Son.jouer('de');
         var v = M.lancerDe();
+        if (ligne)
+            signaler({ t: 'de', v: v });
         await animerDe(v);
         annoncer(t('{nom} fait {n}.', { nom: j.nom, n: v }));
         await avancer(i, v);
@@ -441,6 +813,8 @@
         var mv = M.deplacer(etat, i, delta);
         if (!mv.chemin.length)
             return;
+        if (ligne)
+            signaler({ t: 'pas', i: i, chemin: mv.chemin });
         var dernier = mv.chemin[mv.chemin.length - 1];
         await Pl.deplacerPion(i, mv.chemin, { surPas: function (c) { Son.jouer(c.mer ? 'plouf' : 'pas'); } });
         Pl.ranger(etat, true);
@@ -519,15 +893,21 @@
         majHUD();
     }
     async function finTour() {
+        if (ligne && tourEpoque !== epoque)
+            return;
         var r = M.finDeTour(etat);
         Pl.lumiere(M.progression(etat));
+        if (ligne && !(await publier()))
+            return;
         if (r.fin) {
-            M.effacer();
+            if (!ligne)
+                M.effacer();
             occupe = false;
             majHUD();
             return finDePartie();
         }
-        M.sauver(etat);
+        if (!ligne)
+            M.sauver(etat);
         majHUD();
         for (var k = 0; k < r.passes.length; k++) {
             dire(t('{nom} se repose à l’ombre et passe son tour.', { nom: etat.joueurs[r.passes[k]].nom }));
@@ -964,6 +1344,7 @@
     }
     function entrerDecouverte(id) {
         clearTimeout(minuteurBot);
+        fermerLigne();
         etat = null;
         ecran = 'decouverte';
         occupe = false;
@@ -1100,7 +1481,7 @@
     }
     function ouvrirMenu() {
         if (occupe) {
-            dire(t('Attends la fin du tour pour ouvrir le menu.'));
+            dire(t('Attends la fin du tour pour ouvrir le menu.'), { prive: true });
             return;
         }
         var sat = Pl.styleActuel() === 'sat';
@@ -1121,6 +1502,10 @@
         $('.menu-credits', m.boite).addEventListener('click', function () { m.fermer().then(ouvrirCredits); });
         $('.menu-accueil', m.boite).addEventListener('click', function () { m.fermer().then(afficherAccueil); });
         $('.menu-recommencer', m.boite).addEventListener('click', function () { m.fermer().then(rejouer); });
+        if (ligne) {
+            $('.menu-recommencer', m.boite).remove();
+            $('p', m.boite).textContent = t('Salon {code}. Si tu quittes la partie, l’ordinateur joue à ta place.', { code: ligne.code });
+        }
     }
     function ouvrirCredits() {
         var P = TDM.PHOTOS || {}, L = TDM.LICENCES || {};
@@ -1139,12 +1524,21 @@
         $('.fermer', m.boite).addEventListener('click', function () { m.fermer(); });
     }
     function rejouer() {
+        if (ligne) {
+            modifierSalon(nouvelleManche).then(function (ok) {
+                if (ok)
+                    appliquerSalon();
+            });
+            return;
+        }
         var anciens = etat;
         etat = M.creer({ mode: anciens.mode, joueurs: anciens.joueurs.map(function (j) { return { pion: j.pion, nom: j.nom, bot: j.bot }; }) });
         M.sauver(etat);
         entrerEnJeu(true);
     }
     function finDePartie() {
+        if ($('.voile--fin', el.modales))
+            return;
         var lignes = M.classement(etat), g = etat.vainqueurs.map(function (i) { return etat.joueurs[i]; }), enfants = etat.mode === 'enfants';
         clearTimeout(minuteurBot);
         el.lancer.disabled = true;
@@ -1174,6 +1568,11 @@
         $('.souvenir', m.boite).addEventListener('click', function () { ouvrirSouvenir(humain != null ? humain : etat.vainqueurs[0]); });
         $('.rejouer', m.boite).addEventListener('click', function () { m.fermer().then(rejouer); });
         $('.changer', m.boite).addEventListener('click', function () { m.fermer().then(afficherAccueil); });
+        if (ligne) {
+            if (!estHote())
+                $('.rejouer', m.boite).remove();
+            $('.changer', m.boite).textContent = t('Quitter le salon');
+        }
     }
     function ouvrirSouvenir(i) {
         var courant = i, svgTexte = '';
@@ -1349,6 +1748,11 @@
         });
         majOutils();
         afficherAccueil();
+        var voulu = /[?&]salon=([A-Za-z0-9]{5})/.exec(window.location.search);
+        if (voulu) {
+            codeVoulu = voulu[1].toUpperCase();
+            montrerPage('ligne');
+        }
         TDM.app = { etat: function () { return etat; }, lancer: lancer, rafraichir: majHUD, decouverte: entrerDecouverte, fiche: ouvrirFiche };
     }
     if (document.readyState === 'loading')
