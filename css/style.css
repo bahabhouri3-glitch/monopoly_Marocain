@@ -143,11 +143,11 @@ legend { padding: 0; }
 
 #lumiere { position: absolute; inset: 0; pointer-events: none; }
 #lumiere i { position: absolute; inset: 0; transition: opacity 2.6s ease; }
-.l-matin { background: linear-gradient(250deg, rgba(255, 214, 186, .95), rgba(196, 224, 255, .6) 55%, rgba(255, 255, 255, 0)); mix-blend-mode: soft-light; opacity: calc(var(--matin) * .8); }
-.l-zenith { background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 72%); mix-blend-mode: soft-light; opacity: calc(var(--zenith) * .75); }
-.l-soir { background: linear-gradient(100deg, #ffa646, #ffcf8a 45%, #dc9a9a); mix-blend-mode: multiply; opacity: calc(var(--soir) * .5); }
+.l-matin { background: linear-gradient(250deg, rgba(255, 176, 120, .2), rgba(150, 196, 255, .1) 55%, rgba(255, 255, 255, 0)); opacity: var(--matin); }
+.l-zenith { background: radial-gradient(ellipse at 50% 30%, rgba(255, 246, 220, .08), rgba(255, 246, 220, 0) 72%); opacity: var(--zenith); }
+.l-soir { background: linear-gradient(100deg, rgba(255, 128, 36, .3), rgba(255, 176, 96, .18) 45%, rgba(176, 72, 96, .26)); opacity: var(--soir); }
 .l-vignette { background: radial-gradient(ellipse at center, rgba(8, 30, 45, 0) 58%, rgba(8, 30, 45, .36)); }
-.l-grain { background-image: var(--grain); opacity: .5; mix-blend-mode: multiply; }
+.l-grain { background-image: var(--grain); opacity: .3; }
 
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 
@@ -387,8 +387,8 @@ legend { padding: 0; }
 .carte-lieu { margin-top: auto; padding-top: .7em; font-size: .8em; font-weight: 700; display: flex; align-items: center; gap: .45em; color: #51646f; }
 .carte-lieu svg { width: 1.25em; height: 1.25em; flex: none; }
 .carte-reflet {
-  position: absolute; inset: 0; border-radius: .9em; pointer-events: none; opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 238, 176, .95), rgba(255, 214, 120, .25) 30%, rgba(255, 214, 120, 0) 62%);
+  position: absolute; inset: 0; border-radius: .9em; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 244, 200, .34), rgba(255, 214, 120, .1) 30%, rgba(255, 214, 120, 0) 62%);
 }
 .carte.touchee .carte-reflet { opacity: 1; }
 
@@ -554,8 +554,8 @@ kbd { font-family: var(--texte); font-weight: 700; font-size: 12.5px; padding: 1
 .fx-train { position: absolute; z-index: 41; left: 0; bottom: 17%; width: min(640px, 82vw); pointer-events: none; animation: passage 1.5s cubic-bezier(.4, .1, .6, .9) both; }
 .fx-train svg { display: block; width: 100%; filter: drop-shadow(0 10px 8px rgba(8, 30, 45, .3)); }
 @keyframes passage { from { transform: translateX(-110%); } to { transform: translateX(calc(100vw + 10%)); } }
-body.fx-chaleur #lumiere::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(255, 170, 60, .6), rgba(255, 90, 30, .3)); mix-blend-mode: soft-light; animation: voile-fx 1.9s ease-in-out both; }
-body.fx-fete #lumiere::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255, 230, 140, .6), rgba(255, 230, 140, 0) 72%); mix-blend-mode: screen; animation: voile-fx 1.7s ease-out both; }
+body.fx-chaleur #lumiere::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(255, 150, 50, .26), rgba(255, 90, 30, .16)); animation: voile-fx 1.9s ease-in-out both; }
+body.fx-fete #lumiere::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255, 230, 140, .3), rgba(255, 230, 140, 0) 72%); animation: voile-fx 1.7s ease-out both; }
 @keyframes voile-fx { 0%, 100% { opacity: 0; } 35%, 60% { opacity: 1; } }
 #scene.ondule { animation: ondule 1.8s ease-in-out; }
 @keyframes ondule { 0%, 100% { transform: none; } 20% { transform: skewX(.6deg) scaleY(1.012); } 40% { transform: skewX(-.7deg) scaleY(.99); } 60% { transform: skewX(.5deg) scaleY(1.01); } 80% { transform: skewX(-.4deg); } }

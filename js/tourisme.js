@@ -4,7 +4,6 @@
     var C = 'https://commons.wikimedia.org/wiki/File:';
     TDM.IMG = {
         satellite: 'images/maroc-satellite.jpg',
-        satelliteLeger: 'images/maroc-satellite-leger.jpg',
         lointain: 'images/maroc-lointain.jpg'
     };
     TDM.PHOTOS = {

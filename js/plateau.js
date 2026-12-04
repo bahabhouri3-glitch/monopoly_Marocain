@@ -608,8 +608,8 @@
         document.body.classList.toggle('carte-sat', style === 'sat');
         if (style === 'sat' && !imagesChargees) {
             imagesChargees = true;
-            var I = TDM.IMG || {}, petit = Math.min(window.screen.width, window.screen.height) < 700;
-            sat.src = (petit && I.satelliteLeger) || I.satellite || '';
+            var I = TDM.IMG || {};
+            sat.src = I.satellite || '';
             if (I.lointain)
                 lointain.style.backgroundImage = 'url("' + I.lointain + '")';
         }
@@ -629,14 +629,15 @@
         fond = document.getElementById('fond');
         surLibre = o.surLibre || surLibre;
         surVille = o.surVille || surVille;
-        B = Math.max(0.5, Math.min(1.4, 1.4 / (window.devicePixelRatio || 1)));
+        var dpr = window.devicePixelRatio || 1, Bf = Math.max(0.5, Math.min(1.4, 1.4 / dpr));
+        B = Math.max(0.5, Math.min(1.4, 2.1 / dpr));
         svg.setAttribute('viewBox', EXT.x + ' ' + EXT.y + ' ' + EXT.w + ' ' + EXT.h);
         svg.style.cssText = 'left:' + EXT.x * B + 'px;top:' + EXT.y * B + 'px;width:' + EXT.w * B + 'px;height:' + EXT.h * B + 'px';
         sat.style.cssText = 'left:0;top:0;width:' + G.MONDE.w * B + 'px;height:' + G.MONDE.h * B + 'px';
         lointain.style.cssText = 'left:' + LOIN.x * B + 'px;top:' + LOIN.y * B + 'px;width:' + LOIN.pw + 'px;height:' + LOIN.ph + 'px;transform:scale(' + (LOIN.w * B / LOIN.pw).toFixed(4) + ',' + (LOIN.h * B / LOIN.ph).toFixed(4) + ')';
         if (fond) {
             fond.setAttribute('viewBox', LOIN.x + ' ' + LOIN.y + ' ' + LOIN.w + ' ' + LOIN.h);
-            fond.style.cssText = 'left:' + LOIN.x * B + 'px;top:' + LOIN.y * B + 'px;width:' + r1(LOIN.w * B / 2) + 'px;height:' + r1(LOIN.h * B / 2) + 'px;transform:scale(2)';
+            fond.style.cssText = 'left:' + LOIN.x * B + 'px;top:' + LOIN.y * B + 'px;width:' + r1(LOIN.w * Bf / 2) + 'px;height:' + r1(LOIN.h * Bf / 2) + 'px;transform:scale(' + (2 * B / Bf).toFixed(4) + ')';
         }
         construire();
         ecouter();
