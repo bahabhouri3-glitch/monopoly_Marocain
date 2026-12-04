@@ -161,6 +161,7 @@
     function afficherAccueil() {
         clearTimeout(minuteurBot);
         fermerLigne();
+        Son.ambiance('');
         etat = null;
         occupe = false;
         ecran = 'accueil';
@@ -747,6 +748,7 @@
         var j = etat.joueurs[etat.actif], loin = !monTour(etat.actif), bot = !!j.bot || loin;
         Pl.actif(etat.actif);
         majHUD();
+        ambiancer();
         if (!vueGlobale)
             Pl.viserCase(j.pas, { lent: true });
         el.lancer.disabled = bot;
@@ -781,10 +783,49 @@
         deRot.tours += 2;
         var cube = $('.de-cube', el.lancer);
         cube.style.transform = 'rotateX(-18deg) rotateY(-22deg) rotateX(' + (faces[v][0] + 360 * deRot.tours) + 'deg) rotateY(' + (faces[v][1] + 360 * deRot.tours) + 'deg)';
-        el.lancer.classList.remove('roule');
-        void el.lancer.offsetWidth;
-        el.lancer.classList.add('roule');
-        return pause(1050);
+        if (Fx.calme || !el.deVol.animate) {
+            el.lancer.classList.remove('roule');
+            void el.lancer.offsetWidth;
+            el.lancer.classList.add('roule');
+            return pause(1050);
+        }
+        var boite = $('.de', el.deVol), gros = $('.de-cube', el.deVol), ombre = $('.de-ombre', el.deVol);
+        var d = $('.de', el.lancer).getBoundingClientRect(), c = el.deVol.getBoundingClientRect();
+        var dx = d.left + d.width / 2 - c.left, dy = d.top + d.height / 2 - c.top, haut = Math.min(170, window.innerHeight * 0.24);
+        var fin = 'rotateX(-24deg) rotateY(-26deg) rotateX(' + faces[v][0] + 'deg) rotateY(' + faces[v][1] + 'deg)';
+        var debut = 'rotateX(-24deg) rotateY(-26deg) rotateX(' + (faces[v][0] - 720 - 90 * Math.floor(Math.random() * 4)) + 'deg) rotateY(' + (faces[v][1] - 1080) + 'deg)';
+        el.deVol.classList.add('lance');
+        el.deVol.getAnimations().forEach(function (x) { x.cancel(); });
+        boite.animate([
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.42)', easing: 'cubic-bezier(.2, .6, .4, 1)' },
+            { transform: 'translate(' + dx * 0.42 + 'px,' + (dy * 0.42 - haut) + 'px) scale(1.16)', offset: 0.3, easing: 'cubic-bezier(.6, 0, .9, .5)' },
+            { transform: 'translate(0, 0) scale(1)', offset: 0.56, easing: 'cubic-bezier(.2, .6, .4, 1)' },
+            { transform: 'translate(0, -34px) scale(1.04)', offset: 0.69, easing: 'cubic-bezier(.6, 0, .9, .5)' },
+            { transform: 'translate(0, 0) scale(1)', offset: 0.82, easing: 'ease-out' },
+            { transform: 'translate(0, -8px) scale(1.01)', offset: 0.9, easing: 'ease-in' },
+            { transform: 'translate(0, 0) scale(1)' }
+        ], { duration: 1200, fill: 'forwards' });
+        gros.animate([{ transform: debut }, { transform: fin }], { duration: 1200, easing: 'cubic-bezier(.16, .6, .3, 1)', fill: 'forwards' });
+        ombre.animate([
+            { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.3)' },
+            { opacity: .35, transform: 'translate(' + dx * 0.42 + 'px,' + dy * 0.42 + 'px) scale(.6)', offset: 0.3 },
+            { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.56 },
+            { opacity: .7, transform: 'translate(0, 0) scale(.86)', offset: 0.69 },
+            { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.82 },
+            { opacity: 1, transform: 'translate(0, 0) scale(1)' }
+        ], { duration: 1200, fill: 'forwards' });
+        setTimeout(function () { Son.jouer('pas'); }, 670);
+        setTimeout(function () { Son.jouer('pas'); }, 980);
+        return pause(1750).then(function () {
+            return el.deVol.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }).finished.then(function () { el.deVol.classList.remove('lance'); }, function () { el.deVol.classList.remove('lance'); });
+        });
+    }
+    function ambiancer() {
+        if (!etat || ecran !== 'jeu' || etat.phase !== 'jeu')
+            return Son.ambiance('');
+        var k = M.indexCase(etat.joueurs[etat.actif].pas), c = G.cases[k], lon = c.x / 90 - 19, lat = 36.9 - c.y / 100;
+        var villes = { marrakech: 'ville', casablanca: 'ville', fes: 'ville', oujda: 'ville', tanger: 'mer', agadir: 'mer', dakhla: 'mer', laayoune: 'desert', guelmim: 'desert', tata: 'desert', zagora: 'desert', merzouga: 'desert' };
+        Son.ambiance(c.ville ? villes[c.ville] : c.mer || G.enMer(c.x - 45, c.y) ? 'mer' : lat < 30.6 || (lon > -5.3 && lat < 32.4) ? 'desert' : 'nature');
     }
     async function lancer(parOrdinateur) {
         if (occupe || !etat || ecran !== 'jeu' || etat.phase !== 'jeu' || modaleOuverte())
@@ -820,6 +861,7 @@
         var dernier = mv.chemin[mv.chemin.length - 1];
         await Pl.deplacerPion(i, mv.chemin, { surPas: function (c) { Son.jouer(c.mer ? 'plouf' : 'pas'); } });
         Pl.ranger(etat, true);
+        ambiancer();
         var c = M.caseDe(etat, i);
         Pl.flash(dernier, c.type === 'ville' ? '#fff6e3' : D.COULEURS[c.type].teinte);
         await pause(260);
@@ -1347,6 +1389,7 @@
     function entrerDecouverte(id) {
         clearTimeout(minuteurBot);
         fermerLigne();
+        Son.ambiance('');
         etat = null;
         ecran = 'decouverte';
         occupe = false;
@@ -1555,6 +1598,7 @@
             return;
         var lignes = M.classement(etat), g = etat.vainqueurs.map(function (i) { return etat.joueurs[i]; }), enfants = etat.mode === 'enfants';
         clearTimeout(minuteurBot);
+        Son.ambiance('');
         el.lancer.disabled = true;
         el.lancer.classList.remove('pret');
         el.lancer.classList.remove('attente');
@@ -1710,6 +1754,11 @@
             faces += '</span>';
         }
         el.lancer.innerHTML = '<span class="de" aria-hidden="true"><span class="de-cube">' + faces + '</span></span><span class="lancer-texte"><b>' + t('Lancer le dé') + '</b><small class="lancer-qui"></small></span>';
+        el.deVol = document.createElement('div');
+        el.deVol.className = 'de-vol';
+        el.deVol.setAttribute('aria-hidden', 'true');
+        el.deVol.innerHTML = '<span class="de-ombre"></span><span class="de"><span class="de-cube">' + faces + '</span></span>';
+        el.jeu.appendChild(el.deVol);
         el.lancer.addEventListener('click', function () { lancer(); });
         el.btnPasseport.innerHTML = IC.passeport + '<span>' + t('Passeport') + '</span><b class="btn-passeport-n">0</b>';
         el.btnPasseport.setAttribute('aria-label', t('Ouvrir le passeport'));
@@ -1719,7 +1768,7 @@
             ouvrirTiroir(); });
         el.joueurs.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.joueur') : null; if (b)
             ouvrirTiroir(+b.getAttribute('data-i')); });
-        el.btnSon.addEventListener('click', function () { Son.basculer(); majOutils(); });
+        el.btnSon.addEventListener('click', function () { Son.basculer(); majOutils(); ambiancer(); });
         el.btnMusique.addEventListener('click', basculerMusique);
         el.btnVoix.addEventListener('click', basculerVoix);
         el.btnCarte.addEventListener('click', basculerCarte);

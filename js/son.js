@@ -167,6 +167,120 @@
             [587.33, 739.99, 880].forEach(function (f) { corde(0.78, f, 0.15, 1.2); });
         }
     };
+    var amb = { nom: '', gain: null, arrets: [], minuteur: 0 };
+    function nappe(type, f, q, vol) {
+        var b = bruit(), fi = ctx.createBiquadFilter(), g = ctx.createGain();
+        fi.type = type;
+        fi.frequency.value = f;
+        fi.Q.value = q;
+        g.gain.value = vol;
+        b.connect(fi);
+        fi.connect(g);
+        g.connect(amb.gain);
+        b.start(0, Math.random());
+        amb.arrets.push(b);
+        return { filtre: fi, gain: g };
+    }
+    function onde(f, profondeur, cible) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f;
+        g.gain.value = profondeur;
+        o.connect(g);
+        g.connect(cible);
+        o.start();
+        amb.arrets.push(o);
+    }
+    var AMBIANCES = {
+        mer: function () {
+            var a = nappe('lowpass', 640, 0.4, 0.5), b = nappe('bandpass', 2600, 0.6, 0.09);
+            onde(0.13, 0.36, a.gain.gain);
+            onde(0.13, 0.07, b.gain.gain);
+            onde(0.05, 190, a.filtre.frequency);
+            return { min: 7, max: 15, joue: function () {
+                var n = 2 + Math.floor(Math.random() * 2), f = 1900 + Math.random() * 500;
+                for (var i = 0; i < n; i++)
+                    note({ t: i * 0.26, f: f, f2: f * 0.72, dur: 0.2, vol: 0.035, type: 'triangle', att: 0.03 });
+            } };
+        },
+        desert: function () {
+            var a = nappe('bandpass', 520, 2.4, 0.5), b = nappe('lowpass', 240, 0.5, 0.22);
+            onde(0.07, 260, a.filtre.frequency);
+            onde(0.19, 0.3, a.gain.gain);
+            onde(0.11, 0.1, b.gain.gain);
+            return null;
+        },
+        ville: function () {
+            var a = nappe('bandpass', 620, 0.8, 0.26), b = nappe('bandpass', 1500, 1.2, 0.06);
+            onde(0.9, 0.07, a.gain.gain);
+            onde(1.7, 0.05, a.gain.gain);
+            onde(0.31, 0.03, b.gain.gain);
+            return { min: 2.5, max: 6, joue: function () {
+                var n = 3 + Math.floor(Math.random() * 3), f = 1700 + Math.random() * 900;
+                for (var i = 0; i < n; i++)
+                    note({ t: i * 0.17, f: f, f2: f * 0.97, dur: 0.11, vol: 0.03, type: 'triangle' });
+            } };
+        },
+        nature: function () {
+            var a = nappe('lowpass', 420, 0.5, 0.16);
+            onde(0.09, 0.08, a.gain.gain);
+            return { min: 1.5, max: 5, joue: function () {
+                var n = 2 + Math.floor(Math.random() * 4), f = 2600 + Math.random() * 1400;
+                for (var i = 0; i < n; i++)
+                    note({ t: i * 0.11, f: f, f2: f * (1.12 + Math.random() * 0.2), dur: 0.07, vol: 0.028, att: 0.01 });
+            } };
+        }
+    };
+    function couperAmbiance() {
+        clearTimeout(amb.minuteur);
+        if (amb.gain) {
+            var g = amb.gain, arrets = amb.arrets, t = ctx.currentTime;
+            g.gain.cancelScheduledValues(t);
+            g.gain.setValueAtTime(g.gain.value, t);
+            g.gain.linearRampToValueAtTime(0.0001, t + 1.2);
+            setTimeout(function () {
+                arrets.forEach(function (n) { try {
+                    n.stop();
+                }
+                catch (e) { } });
+                g.disconnect();
+            }, 1400);
+        }
+        amb.gain = null;
+        amb.arrets = [];
+        amb.nom = '';
+    }
+    function ambiance(nom) {
+        if (!actif || !AMBIANCES[nom])
+            nom = '';
+        if (nom === amb.nom || (!nom && !ctx))
+            return;
+        try {
+            if (!audio())
+                return;
+            couperAmbiance();
+            if (!nom)
+                return;
+            amb.nom = nom;
+            amb.gain = ctx.createGain();
+            amb.gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+            amb.gain.gain.linearRampToValueAtTime(document.hidden ? 0.0001 : 0.32, ctx.currentTime + 1.6);
+            amb.gain.connect(sortie);
+            var ev = AMBIANCES[nom]();
+            if (ev)
+                (function tic() {
+                    amb.minuteur = setTimeout(function () {
+                        if (!document.hidden)
+                            ev.joue();
+                        tic();
+                    }, (ev.min + Math.random() * (ev.max - ev.min)) * 1000);
+                })();
+        }
+        catch (e) { }
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (ctx && amb.gain)
+            amb.gain.gain.setTargetAtTime(document.hidden ? 0.0001 : 0.32, ctx.currentTime, 0.3);
+    });
     function jouer(nom) {
         if (!actif || !SONS[nom])
             return;
@@ -373,9 +487,12 @@
     } }
     TDM.son = {
         jouer: jouer,
+        ambiance: ambiance,
         actif: function () { return actif; },
         basculer: function () { actif = !actif; ecrire('tour-du-maroc:son', actif ? '1' : '0'); if (actif)
-            jouer('clic'); return actif; },
+            jouer('clic');
+        else
+            ambiance(''); return actif; },
         reveiller: function () { if (actif || mus.active)
             audio(); },
         _noeuds: function () { return { ctx: ctx, sortie: sortie }; }
