@@ -290,7 +290,7 @@ legend { padding: 0; }
 .toast.visible { opacity: 1; transform: none; }
 .toast--fort { background: var(--terre-bouton); color: #fff; font-family: var(--titre); font-weight: 400; font-size: 19px; }
 
-.accueil { position: absolute; inset: var(--bh) var(--bd) var(--bb) var(--bg); z-index: 25; display: none; --pacc: clamp(10px, 3vw, 34px); padding: var(--pacc); overflow-y: auto; pointer-events: none; overscroll-behavior: contain; }
+.accueil { position: absolute; top: var(--bh); bottom: var(--bb); left: var(--bg); width: calc(540px + 2 * var(--pacc)); max-width: calc(100% - var(--bg) - var(--bd)); z-index: 25; display: none; --pacc: clamp(10px, 3vw, 24px); padding: var(--pacc); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .sur-accueil .accueil { display: flex; }
 .affiche {
   --pa: clamp(18px, 3vw, 30px); width: min(540px, 100%); margin: auto 0; padding: var(--pa); border-radius: 26px; pointer-events: auto;
@@ -304,12 +304,12 @@ legend { padding: 0; }
 .affiche-infos span { font-size: 13.5px; font-weight: 700; padding: 3px 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); }
 .reprise { margin-top: 18px; padding: 12px 14px; border-radius: 16px; background: rgba(242, 194, 62, .16); box-shadow: inset 0 0 0 1.6px rgba(242, 194, 62, .55); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .affiche legend { font-family: var(--titre); font-size: 20px; margin-bottom: 10px; }
-.equipe, .mode { margin-top: 20px; }
-.equipe-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.equipe, .mode { margin-top: 16px; }
+.equipe-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .explorateur { display: grid; gap: 7px; opacity: .6; transition: opacity .25s; min-width: 0; }
 .explorateur.choisi { opacity: 1; }
 .explorateur-pion {
-  position: relative; display: grid; place-items: end center; height: clamp(92px, 16vw, 118px); padding: 8px 6px 6px; border-radius: 16px;
+  position: relative; display: grid; place-items: end center; height: clamp(92px, 16vw, 106px); padding: 8px 6px 6px; border-radius: 16px;
   background: var(--papier); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s;
 }
 .explorateur.choisi .explorateur-pion { box-shadow: inset 0 0 0 3px var(--teinte), 0 6px 0 var(--teinte); transform: translateY(-5px); }
@@ -562,7 +562,7 @@ body.fx-fete #lumiere::before { content: ''; position: absolute; inset: 0; backg
 
 @media (max-width: 899px), (orientation: portrait) {
   :root { --frise: 9px; }
-  .accueil { justify-content: center; }
+  .accueil { right: var(--bd); width: auto; max-width: none; justify-content: center; }
   .affiche { margin: auto; }
   .ruban--titre { margin: 0 -6px; }
   .hud-haut { top: 8px; left: 8px; right: 8px; }
@@ -687,7 +687,8 @@ body.fx-fete #lumiere::before { content: ''; position: absolute; inset: 0; backg
 @media (hover: hover) { .puce:hover { background: rgba(255, 255, 255, .26); } }
 .puce.choisie { background: var(--papier); color: var(--encre); box-shadow: inset 0 0 0 3px var(--or); }
 
-.qui-joue { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; padding: 5px 4px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--papier); background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .24); }
+.qj-court { display: none; }
+.qui-joue { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; padding: 5px 4px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--papier); background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .24); }
 .qui-joue .ic { width: 15px; height: 15px; }
 .qui-joue[aria-pressed="true"] { background: var(--or); color: #4d3204; box-shadow: none; }
 .affiche-pied { display: flex; gap: 18px; margin-top: 14px; }
@@ -745,6 +746,8 @@ body.tel-paysage .tourne { position: absolute; inset: 0; z-index: 90; display: g
   .equipe, .mode { margin-top: 16px; }
   .explorateur input { font-size: 16px; min-height: 40px; padding: 6px 2px; }
   .qui-joue { min-height: 40px; }
+  .qj-long { display: none; }
+  .qj-court { display: inline; }
   .actions--depart { position: sticky; bottom: calc(-1 * var(--pacc)); z-index: 3; margin: 16px calc(-1 * var(--pa)) 0; padding: 12px var(--pa); background: var(--nuit); box-shadow: 0 -1px 0 rgba(255, 255, 255, .16), 0 -12px 18px -10px rgba(4, 18, 28, .7); }
   .actions--depart .btn { flex: 1; }
   .actions--plus { margin-top: 12px; }

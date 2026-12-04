@@ -10,7 +10,7 @@
     var vueGlobale = false;
     var dernierTourAnnonce = false;
     var minuteurBot = 0;
-    var choix = { actifs: { yasmine: true, omar: true, salma: false, adam: false }, bots: {}, noms: {}, mode: 'classique' };
+    var choix = { actifs: { yasmine: true, omar: true, salma: false, adam: false }, bots: { omar: true, salma: true, adam: true }, noms: {}, mode: 'classique' };
     var el = {};
     var deRot = { tours: 0 };
     var ORDRE = D.TRAJETS.map(function (x) { return x.de; });
@@ -172,15 +172,19 @@
         if (svg) {
             h += '<div class="reprise"><p>' + t('Une partie attend : c’est au tour de {nom}.', { nom: '<b>' + esc(svg.joueurs[svg.actif].nom) + '</b>' }) + '</p><button class="btn btn--principal" id="reprendre" type="button">' + t('Reprendre la partie') + '</button></div>';
         }
+        var solo = humains().length <= 1;
+        h += '<fieldset class="mode mode--partie"><legend>' + t('Comment jouer ?') + '</legend><div class="mode-choix">' +
+            '<label><input type="radio" name="partie" value="solo"' + (solo ? ' checked' : '') + '><span><b>' + t('Seul') + '</b><small>' + t('Contre l’ordinateur') + '</small></span></label>' +
+            '<label><input type="radio" name="partie" value="groupe"' + (solo ? '' : ' checked') + '><span><b>' + t('À plusieurs') + '</b><small>' + t('Sur le même écran') + '</small></span></label></div></fieldset>';
         h += '<fieldset class="equipe"><legend>' + t('Qui part en voyage ?') + '</legend><div class="equipe-grille">';
         D.PIONS.forEach(function (p) {
             var on = !!choix.actifs[p.id], bot = !!choix.bots[p.id];
             h += '<div class="explorateur' + (on ? ' choisi' : '') + '" data-pion="' + p.id + '" style="--teinte:' + p.couleur + ';--teinte-claire:' + p.clair + '">' +
                 '<button type="button" class="explorateur-pion" aria-pressed="' + on + '" aria-label="' + esc(p.nom) + '">' + A.pion(p.id) + '<span class="coche" aria-hidden="true"></span></button>' +
                 '<input type="text" maxlength="12" value="' + esc(choix.noms[p.id] || p.nom) + '" aria-label="' + esc(t('Prénom')) + '" autocomplete="off" spellcheck="false">' +
-                '<button type="button" class="qui-joue" aria-pressed="' + bot + '" aria-label="' + esc(t('Confier {nom} à l’ordinateur', { nom: p.nom })) + '">' + (bot ? IC.ordinateur + '<span>' + t('Ordinateur') + '</span>' : IC.personne + '<span>' + t('Joueur') + '</span>') + '</button></div>';
+                '<button type="button" class="qui-joue" aria-pressed="' + bot + '" aria-label="' + esc(t('Confier {nom} à l’ordinateur', { nom: p.nom })) + '">' + pastille(bot) + '</button></div>';
         });
-        h += '</div><p class="equipe-aide" id="equipe-aide">' + t('Touche un explorateur pour l’ajouter ou le retirer. Pour jouer seul, confie les autres à l’ordinateur.') + '</p></fieldset>';
+        h += '</div><p class="equipe-aide" id="equipe-aide">' + aideEquipe() + '</p></fieldset>';
         h += '<fieldset class="mode"><legend>' + t('Quelle règle ?') + '</legend><div class="mode-choix">' +
             '<label><input type="radio" name="mode" value="classique"' + (choix.mode === 'classique' ? ' checked' : '') + '><span><b>' + t('Classique') + '</b><small>' + t('Le plus de points gagne') + '</small></span></label>' +
             '<label><input type="radio" name="mode" value="enfants"' + (choix.mode === 'enfants' ? ' checked' : '') + '><span><b>' + t('Version enfants') + '</b><small>' + t('Une carte de chaque couleur') + '</small></span></label></div></fieldset>';
@@ -200,19 +204,40 @@
                     setTimeout(function () { bloc.classList.remove('refus'); }, 400);
                     return;
                 }
+                var seul = humains().length <= 1;
                 choix.actifs[id] = !choix.actifs[id];
                 bloc.classList.toggle('choisi', choix.actifs[id]);
                 bouton.setAttribute('aria-pressed', String(choix.actifs[id]));
+                if (choix.actifs[id] && seul && humains().length > 1)
+                    choix.bots[id] = true;
+                if (!humains().length)
+                    choix.bots[actifs()[0].id] = false;
+                majEquipe();
                 Son.jouer('clic');
             });
             champ.addEventListener('input', function () { choix.noms[id] = champ.value; });
             champ.addEventListener('focus', function () { champ.select(); });
             qui.addEventListener('click', function () {
-                choix.bots[id] = !choix.bots[id];
-                qui.setAttribute('aria-pressed', String(!!choix.bots[id]));
-                qui.innerHTML = choix.bots[id] ? IC.ordinateur + '<span>' + t('Ordinateur') + '</span>' : IC.personne + '<span>' + t('Joueur') + '</span>';
-                if (!choix.actifs[id])
+                if (!choix.actifs[id]) {
                     bouton.click();
+                    return;
+                }
+                if (!choix.bots[id] && humains().length <= 1) {
+                    $('#equipe-aide').textContent = t('Il faut au moins un joueur.');
+                    bloc.classList.add('refus');
+                    setTimeout(function () { bloc.classList.remove('refus'); }, 400);
+                    return;
+                }
+                choix.bots[id] = !choix.bots[id];
+                majEquipe();
+                Son.jouer('clic');
+            });
+        });
+        $$('input[name="partie"]', el.accueil).forEach(function (r) {
+            r.addEventListener('change', function () {
+                var moi = (humains()[0] || actifs()[0]).id;
+                D.PIONS.forEach(function (p) { choix.bots[p.id] = r.value === 'solo' && p.id !== moi; });
+                majEquipe();
                 Son.jouer('clic');
             });
         });
@@ -226,6 +251,26 @@
         if (svg)
             $('#reprendre').addEventListener('click', function () { etat = svg; entrerEnJeu(false); });
         cadrer(true);
+    }
+    function pastille(bot) {
+        return bot ? IC.ordinateur + '<span class="qj-long">' + t('Ordinateur') + '</span><span class="qj-court">' + t('Ordi') + '</span>' : IC.personne + '<span>' + t('Joueur') + '</span>';
+    }
+    function actifs() { return D.PIONS.filter(function (p) { return choix.actifs[p.id]; }); }
+    function humains() { return actifs().filter(function (p) { return !choix.bots[p.id]; }); }
+    function aideEquipe() {
+        return humains().length <= 1 ? t('Tu joues contre l’ordinateur. Touche un explorateur pour ajouter ou retirer un adversaire.') : t('Touche un explorateur pour l’ajouter ou le retirer. Chacun joue à son tour sur le même écran.');
+    }
+    function majEquipe() {
+        var solo = humains().length <= 1;
+        if (solo)
+            D.PIONS.forEach(function (p) { if (!choix.actifs[p.id]) choix.bots[p.id] = true; });
+        $$('.explorateur', el.accueil).forEach(function (bloc) {
+            var id = bloc.getAttribute('data-pion'), qui = $('.qui-joue', bloc), bot = !!choix.bots[id];
+            qui.setAttribute('aria-pressed', String(bot));
+            qui.innerHTML = pastille(bot);
+        });
+        $$('input[name="partie"]', el.accueil).forEach(function (r) { r.checked = (r.value === 'solo') === solo; });
+        $('#equipe-aide').textContent = aideEquipe();
     }
     function nouvellePartie() {
         var joueurs = D.PIONS.filter(function (p) { return choix.actifs[p.id]; }).map(function (p) {
