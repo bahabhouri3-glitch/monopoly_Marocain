@@ -75,7 +75,7 @@
         rangerToasts(o.classe === 'voile--fin' ? 0 : 1100);
         var v = document.createElement('div'), avant = document.activeElement;
         v.className = 'voile' + (o.classe ? ' ' + o.classe : '');
-        v.innerHTML = '<div class="modale' + (o.boite ? ' ' + o.boite : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.titre || t('Tour du Maroc')) + '" tabindex="-1">' + html + '</div>';
+        v.innerHTML = '<div class="modale' + (o.boite ? ' ' + o.boite : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.titre || t('Dour Lblad')) + '" tabindex="-1">' + html + '</div>';
         el.modales.appendChild(v);
         var boite = v.firstChild;
         function focusables() { return $$('button:not([disabled]), a[href], input, [tabindex="0"]', boite).filter(function (x) { return x.offsetParent !== null || x.ownerSVGElement; }); }
@@ -205,7 +205,7 @@
     }
     function htmlMenu() {
         var svg = M.charger(), h = '';
-        h += '<div class="ruban ruban--titre"><h1>' + t('Tour du Maroc') + '</h1></div>';
+        h += '<div class="ruban ruban--titre"><h1>' + t('Dour Lblad') + '</h1></div>';
         h += '<p class="affiche-sous">' + t('Explore les montagnes, les forêts, le désert et la côte.') + '</p>';
         if (svg) {
             h += '<div class="reprise"><p>' + t('Une partie attend : c’est au tour de {nom}.', { nom: '<b>' + esc(svg.joueurs[svg.actif].nom) + '</b>' }) + '</p><button class="btn btn--principal" id="reprendre" type="button">' + t('Reprendre la partie') + '</button><button class="lien" id="oublier" type="button">' + t('Effacer cette partie') + '</button></div>';
@@ -651,9 +651,9 @@
         });
         $('#partager').addEventListener('click', function () {
             var b = this, url = window.location.href.split(/[?#]/)[0] + '?salon=' + l.code;
-            var texte = t('Rejoins ma partie de Tour du Maroc avec le code {code}', { code: l.code });
+            var texte = t('Rejoins ma partie de Dour Lblad avec le code {code}', { code: l.code });
             if (navigator.share)
-                navigator.share({ title: t('Tour du Maroc'), text: texte, url: url }).catch(function () { });
+                navigator.share({ title: t('Dour Lblad'), text: texte, url: url }).catch(function () { });
             else if (navigator.clipboard)
                 navigator.clipboard.writeText(texte + ' : ' + url).then(function () { b.textContent = t('Lien copié'); }, function () { });
         });
@@ -1774,8 +1774,8 @@
             document.fonts.load('400 16px Outfit');
             document.fonts.load('700 16px Outfit');
         }
-        document.title = t('Tour du Maroc');
-        $('.hud-haut .ruban span').textContent = t('Tour du Maroc');
+        document.title = t('Dour Lblad');
+        $('.hud-haut .ruban span').textContent = t('Dour Lblad');
         el.joueurs.setAttribute('aria-label', t('Explorateurs'));
         el.tiroir.setAttribute('aria-label', t('Passeport d’explorateur'));
         Pl.init({ surLibre: function (l) { el.jeu.classList.toggle('camera-libre', l); }, surVille: toucherVille });

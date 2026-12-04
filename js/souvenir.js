@@ -47,7 +47,7 @@
         o += '<g clip-path="url(#cp-cadre)"><rect x="74" y="74" width="760" height="1052" fill="#c3e8f0"/>' + carteDuVoyage(j) +
             A.voilierDessin(170, 560, 2.3) + '<path d="M132 590q9 -9 18 0t18 0t18 0t18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>';
         o += '<path d="M112 168L150 104H758L796 168L758 232H150Z" fill="#d2562b"/><path d="M128 168L158 116H750L780 168L750 220H158Z" fill="none" stroke="#f2c23e" stroke-width="3"/>';
-        o += texte(454, 192, 'Tour du Maroc', 70, { titre: true, fill: '#fff6e3', ancre: 'middle' });
+        o += texte(454, 192, 'Dour Lblad', 70, { titre: true, fill: '#fff6e3', ancre: 'middle' });
         o += texte(884, 150, 'Diplôme d’explorateur', 54, { titre: true });
         o += texte(884, 204, 'décerné à', 30, { fill: '#5a6f7d' });
         o += '<g transform="translate(884 262) scale(2.25)">' + A.pionDessin(p) + '</g>';
@@ -58,7 +58,7 @@
             l2 = gagne ? 'de la nature marocaine' : 'et récolté ' + sc.cartes + (sc.cartes > 1 ? ' cartes' : ' carte');
         }
         else {
-            l1 = j.arrive ? 'qui a bouclé le Tour du Maroc' : 'qui a parcouru le Maroc';
+            l1 = j.arrive ? 'qui a bouclé le tour du Maroc' : 'qui a parcouru le Maroc';
             l2 = 'avec ' + sc.total + (sc.total > 1 ? ' points' : ' point');
         }
         o += texte(1046, 446, l1, 31) + texte(1046, 490, l2, 34, { gras: true });
@@ -155,7 +155,7 @@
             ecrire('\nendstream\nendobj\n');
             var flux = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
             objet(5, '<< /Length ' + flux.length + ' >>\nstream\n' + flux + '\nendstream');
-            objet(6, '<< /Title (Tour du Maroc - carte postale) /Producer (Tour du Maroc) >>');
+            objet(6, '<< /Title (Dour Lblad - carte postale) /Producer (Dour Lblad) >>');
             var debutTable = position, table = 'xref\n0 7\n0000000000 65535 f \n';
             for (var n = 1; n <= 6; n++)
                 table += ('0000000000' + reperes[n]).slice(-10) + ' 00000 n \n';
@@ -175,7 +175,7 @@
     }
     function nomFichier(joueur, ext) {
         var base = joueur.nom.normalize ? joueur.nom.normalize('NFD').replace(/[̀-ͯ]/g, '') : joueur.nom;
-        return 'Tour du Maroc - ' + (base.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'explorateur') + '.' + ext;
+        return 'Dour Lblad - ' + (base.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'explorateur') + '.' + ext;
     }
     TDM.souvenir = { svg: svg, enURL: enURL, png: png, pdf: pdf, telecharger: telecharger, nomFichier: nomFichier };
 })();
